@@ -87,10 +87,10 @@ observation period (time 0). The observation period ends at
 each individual learned:</p>
 <ul>
 <li>
-<code>time = 0</code>: the individual is a demonstrator. It already
-knew the behaviour when observation began. A demonstrator is not a
-learning event and does not contribute to the likelihood. It only acts
-as a source of social information.</li>
+<code>time = 0</code>: the individual is a demonstrator, having
+already learned the behaviour before the observation period. This does
+not count as a learning event and does not contribute to the
+likelihood.</li>
 <li>
 <code>0 &lt; time &lt;= t_end</code>: the individual learned at that
 time.</li>
@@ -101,8 +101,8 @@ the observation period (right-censored). This should be entered as
 </ul>
 <p><strong>Intervals.</strong> Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>t</mi><mn>2</mn></msub><mo>&lt;</mo><mi>…</mi><mo>&lt;</mo><msub><mi>t</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">t_1 &lt; t_2 &lt; \dots &lt; t_M</annotation></semantics></math>
-be the <em>distinct</em> learning times in a trial, sans demonstrators.
-Individuals who learn at the same time share the same
+be the <em>distinct</em> learning times in a trial, excluding
+demonstrators. Individuals who learn at the same time share the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>m</mi></msub><annotation encoding="application/x-tex">t_m</annotation></semantics></math>.
 Intervals are open on the left and closed on the right:</p>
 <ul>
@@ -181,8 +181,8 @@ below</a>), each sum starts at the interval in which the individual
 enters and stops at the interval in which it leaves.</p>
 <p>We can use the convenience function
 <code>get_intervals(event_data)</code> to return the intervals that
-<code><a href="../reference/import_user_STb.html">import_user_STb()</a></code> will use. This serves as a hopefully
-useful reference when building any time-varying input.</p>
+<code><a href="../reference/import_user_STb.html">import_user_STb()</a></code> will use, and can use this as a handy
+reference when building any time-varying input.</p>
 </div>
 <div class="section level2">
 <h2 id="dynamic-network-models">Dynamic network models<a class="anchor" aria-label="anchor" href="#dynamic-network-models"></a>
@@ -315,18 +315,15 @@ networks, so we also include that info in the arguments:</p>
 <div class="section level2">
 <h2 id="presence">Individuals entering and leaving the population<a class="anchor" aria-label="anchor" href="#presence"></a>
 </h2>
-<p>In some systems, individuals are born, die, immigrate or emigrate
-during the diffusion. Add the optional columns <code>t_in</code> and
-<code>t_out</code> to <code>event_data</code> to give the time each
-individual enters and leaves. They are on the same scale as
-<code>time</code> and <code>t_end</code>, measured from the start of the
-observation period at 0.</p>
+<p>We can use optional columns <code>t_in</code> and <code>t_out</code>
+in <code>event_data</code> to give the time each individual enters and
+leaves. These times should be on the same scale as <code>time</code> and
+<code>t_end</code>.</p>
 <p>Each individual has one presence interval,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">in</mtext></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">out</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_{\text{in}}, t_{\text{out}}]</annotation></semantics></math>,
-open on the left and closed on the right like the <a href="#intervals">intervals above</a>. When present, individuals
-contribute to the likelihood, to the social information available to
-others, and (for OADA) to the set of individuals that could have
-learned.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">in</mtext></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">out</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_{\text{in}}, t_{\text{out}}]</annotation></semantics></math>.
+When present, individuals contribute to the likelihood, to the social
+information available to others, and (for OADA) to the set of
+individuals that could have learned.</p>
 <ul>
 <li>A learner must satisfy
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mtext mathvariant="normal">in</mtext></msub><mo>&lt;</mo></mrow><annotation encoding="application/x-tex">t_{\text{in}} &lt;</annotation></semantics></math><code>time</code>
@@ -362,17 +359,15 @@ and E is censored at 7:</p>
 <span>    t_in <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1.5</span>, <span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">4.5</span>, <span class="fl">0</span><span class="op">)</span>, <span class="co"># C, D, F are born during the diffusion</span></span>
 <span>    t_out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">7</span>, <span class="fl">10</span>, <span class="fl">8</span><span class="op">)</span> <span class="co"># demonstrator A dies at 6, E dies at 7 without learning</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Entries and exits split the inter-event intervals: every
-<code>t_in</code> and <code>t_out</code> that falls strictly between 0
-and the end of the last interval becomes an extra interval boundary. In
-the example above, the learning times 2, 5, 8 and 9 give 4 intervals,
-and because E and F are censored there is a fifth,
+<p>Entries and exits split the inter-event intervals. In the example
+above, the learning times 2, 5, 8 and 9 give 4 intervals, and because E
+and F are censored there is a fifth,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(9, 10]</annotation></semantics></math>.
 The entries at 1.5, 3 and 4.5 and the exits at 6 and 7 add 5 more
-boundaries, giving 10 intervals in total. (Notice that exits at 8 and 10
-coincide with existing boundaries, and do not create any additional
-intervals.) When <code>t_in</code>/<code>t_out</code> are supplied,
-dynamic networks, time-varying ILVs and dynamic transmission weights
+boundaries, giving 10 intervals in total. Exits at 8 and 10 coincide
+with existing boundaries, and do not create any additional intervals.
+When <code>t_in</code>/<code>t_out</code> are supplied, dynamic
+networks, time-varying ILVs and dynamic transmission weights
 <strong>must</strong> have one <code>time</code> value per interval.
 <code><a href="../reference/get_intervals.html">get_intervals()</a></code> returns the intervals that
 <code><a href="../reference/import_user_STb.html">import_user_STb()</a></code> will use, which you can use as the

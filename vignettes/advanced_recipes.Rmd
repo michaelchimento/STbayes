@@ -32,11 +32,11 @@ Anything that changes over time (dynamic networks, time-varying ILVs, dynamic tr
 
 The `time` column of `event_data` records when each individual learned:
 
--   `time = 0`: the individual is a demonstrator. It already knew the behaviour when observation began. A demonstrator is not a learning event and does not contribute to the likelihood. It only acts as a source of social information.
+-   `time = 0`: the individual is a demonstrator, having already learned the behaviour before the observation period. This does not count as a learning event and does not contribute to the likelihood.
 -   `0 < time <= t_end`: the individual learned at that time.
 -   `time > t_end`: the individual did not learn during the observation period (right-censored). This should be entered as `t_end + 1`.
 
-**Intervals.** Let $t_1 < t_2 < \dots < t_M$ be the *distinct* learning times in a trial, sans demonstrators. Individuals who learn at the same time share the same $t_m$. Intervals are open on the left and closed on the right:
+**Intervals.** Let $t_1 < t_2 < \dots < t_M$ be the *distinct* learning times in a trial, excluding demonstrators. Individuals who learn at the same time share the same $t_m$. Intervals are open on the left and closed on the right:
 
 -   interval 1 is $(0, t_1]$,
 -   interval $m$ is $(t_{m-1}, t_m]$, for $m = 2, \dots, M$,
@@ -56,7 +56,7 @@ $$
 
 that is, the rate of learning at $t_j$ times the probability of not having learned in intervals $1, \dots, j$. Here, $\Delta_m$ is the length of interval $m$. A censored individual contributes the probability of not learning in any interval, $\exp\left(-\sum_{m=1}^{T} \lambda_{i,m} \Delta_m\right)$. Discrete-time dTADA uses the same intervals: a learner contributes the probability of not learning in intervals $1, \dots, j-1$ times the probability of learning within interval $j$, $1 - \exp(-\lambda_{i,j}\Delta_j)$. When individuals enter or leave the population ([see below](#presence)), each sum starts at the interval in which the individual enters and stops at the interval in which it leaves.
 
-We can use the convenience function `get_intervals(event_data)` to return the intervals that `import_user_STb()` will use. This serves as a hopefully useful reference when building any time-varying input.
+We can use the convenience function `get_intervals(event_data)` to return the intervals that `import_user_STb()` will use, and can use this as a handy reference when building any time-varying input.
 
 ## Dynamic network models
 
@@ -125,9 +125,9 @@ data_list <- import_user_STb(
 
 ## Individuals entering and leaving the population {#presence}
 
-In some systems, individuals are born, die, immigrate or emigrate during the diffusion. Add the optional columns `t_in` and `t_out` to `event_data` to give the time each individual enters and leaves. They are on the same scale as `time` and `t_end`, measured from the start of the observation period at 0.
+We can use optional columns `t_in` and `t_out` in `event_data` to give the time each individual enters and leaves. These times should be on the same scale as `time` and `t_end`.
 
-Each individual has one presence interval, $(t_{\text{in}}, t_{\text{out}}]$, open on the left and closed on the right like the [intervals above](#intervals). When present, individuals contribute to the likelihood, to the social information available to others, and (for OADA) to the set of individuals that could have learned.
+Each individual has one presence interval, $(t_{\text{in}}, t_{\text{out}}]$. When present, individuals contribute to the likelihood, to the social information available to others, and (for OADA) to the set of individuals that could have learned.
 
 -   A learner must satisfy $t_{\text{in}} <$ `time` $\le t_{\text{out}}$: it has to enter before it learns, and it can learn up to and including the moment it leaves.
 -   An individual that leaves before learning is censored at `t_out`. Its likelihood term is the probability of not learning between `t_in` and `t_out`.
@@ -148,7 +148,7 @@ event_data <- data.frame(
 )
 ```
 
-Entries and exits split the inter-event intervals: every `t_in` and `t_out` that falls strictly between 0 and the end of the last interval becomes an extra interval boundary. In the example above, the learning times 2, 5, 8 and 9 give 4 intervals, and because E and F are censored there is a fifth, $(9, 10]$. The entries at 1.5, 3 and 4.5 and the exits at 6 and 7 add 5 more boundaries, giving 10 intervals in total. (Notice that exits at 8 and 10 coincide with existing boundaries, and do not create any additional intervals.) When `t_in`/`t_out` are supplied, dynamic networks, time-varying ILVs and dynamic transmission weights **must** have one `time` value per interval. `get_intervals()` returns the intervals that `import_user_STb()` will use, which you can use as the reference to build those inputs:
+Entries and exits split the inter-event intervals. In the example above, the learning times 2, 5, 8 and 9 give 4 intervals, and because E and F are censored there is a fifth, $(9, 10]$. The entries at 1.5, 3 and 4.5 and the exits at 6 and 7 add 5 more boundaries, giving 10 intervals in total. Exits at 8 and 10 coincide with existing boundaries, and do not create any additional intervals. When `t_in`/`t_out` are supplied, dynamic networks, time-varying ILVs and dynamic transmission weights **must** have one `time` value per interval. `get_intervals()` returns the intervals that `import_user_STb()` will use, which you can use as the reference to build those inputs:
 
 ```{r presence-intervals, eval = TRUE}
 get_intervals(event_data)
