@@ -10,6 +10,8 @@
 
 - Fixed bug in OADA models with transmission weights: the set of individuals who could have learned at each event was computed from the weighted knowledge state, so informed individuals with weights other than 1 were not excluded, and naive individuals were not counted with weight 1. The Stan code now correctly uses the binary knowledge state. OADA models created without transmission weights are unaffected.
 
+- Fixed bug in OADA models with multiple trials where trials did not all contain the same individuals. OADA models where every trial contains the same individuals are unaffected.
+
 ## Documentation
 
 - Added a section on individuals entering and leaving the population to the Advanced recipes vignette.

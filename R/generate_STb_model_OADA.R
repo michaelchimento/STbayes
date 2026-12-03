@@ -720,12 +720,13 @@ model {{
 
                 vector[Q] j_rates = rep_vector(0.0, Q);
 
-                for (j in 1:Q) {{
+                for (jj in 1:(N[trial] + N_c[trial])) {{ // individuals in this trial
+                    int j = ind_id[trial, jj];
                     real j_ind = {ILVi_variable_effects_j};
                     {network_term_j}
                     {j_social_info_statement}
                     {j_lambda_statement}
-                    j_rates[j] += j_lambda * (Pres[trial][learn_time, j] - Zn[trial][learn_time, j]); //only include those present who haven't learned in denom
+                    j_rates[jj] += j_lambda * (Pres[trial][learn_time, j] - Zn[trial][learn_time, j]); //only include those present who haven't learned in denom
                 }}
                 {target_increment_statement}
             }}
@@ -779,12 +780,13 @@ generated quantities {{
 
                     vector[Q] j_rates = rep_vector(0.0, Q);
 
-                    for (j in 1:Q) {{
+                    for (jj in 1:(N[trial] + N_c[trial])) {{ // individuals in this trial
+                        int j = ind_id[trial, jj];
                         real j_ind = {ILVi_variable_effects_j};
                         {network_term_j}
                         {j_social_info_statement}
                         {j_lambda_statement}
-                        j_rates[j] += j_lambda * (Pres[trial][learn_time, j] - Zn[trial][learn_time, j]);
+                        j_rates[jj] += j_lambda * (Pres[trial][learn_time, j] - Zn[trial][learn_time, j]);
                     }}
                     {log_lik_statement}
                 }}
