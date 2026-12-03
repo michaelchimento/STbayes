@@ -78,7 +78,7 @@ STbayes.</p>
 </h2>
 <p>Anything that changes over time (dynamic networks, time-varying ILVs,
 dynamic transmission weights, and individuals entering or leaving the
-population) is supplied per <em>interval</em>, defined in this
+population) is supplied per <em>interval</em>, as defined in this
 section.</p>
 <p><strong>Time.</strong> Event times are measured from the start of the
 observation period (time 0). The observation period ends at
@@ -102,7 +102,7 @@ the observation period (right-censored). This should be entered as
 <p><strong>Intervals.</strong> Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>t</mi><mn>2</mn></msub><mo>&lt;</mo><mi>…</mi><mo>&lt;</mo><msub><mi>t</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">t_1 &lt; t_2 &lt; \dots &lt; t_M</annotation></semantics></math>
 be the <em>distinct</em> learning times in a trial, sans demonstrators.
-Individuals who learn at the same time share one
+Individuals who learn at the same time share the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>m</mi></msub><annotation encoding="application/x-tex">t_m</annotation></semantics></math>.
 Intervals are open on the left and closed on the right:</p>
 <ul>
@@ -119,18 +119,13 @@ for
 there is one more interval,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>M</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_M, t_{\text{end}}]</annotation></semantics></math>.</li>
 </ul>
-<p>A trial therefore has
+<p>Thus, a trial has either
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">T = M</annotation></semantics></math>
 or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>M</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">T = M + 1</annotation></semantics></math>
-intervals. We write
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Δ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\Delta_m</annotation></semantics></math>
-for the length of interval
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
-If no one is censored, nothing after
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>M</mi></msub><annotation encoding="application/x-tex">t_M</annotation></semantics></math>
-is modelled, because no one is left who could learn.</p>
-<p><strong>What happens within an interval.</strong> During interval
+intervals, depending on whether there are individuals who never
+learn.</p>
+<p>During interval
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>,
 an individual counts as informed if it learned at or before the start of
 the interval: the demonstrators, plus anyone with <code>time</code>
@@ -142,15 +137,15 @@ is still naive throughout interval
 Individuals that learn at the same time therefore do not inform each
 other.</p>
 <p>Rows with <code>time = m</code> in <code>networks</code>,
-<code>ILV_tv</code> and <code>t_weights</code> give the values for the
-whole of interval
+<code>ILV_tv</code> and <code>t_weights</code> give the values for
+interval
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
 Together with the set of informed individuals, they determine each naive
-individual’s learning rate during interval
+individual’s learning rate during
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.</p>
-<p><strong>Likelihood (continuous-time TADA).</strong> Write
+<p><strong>Likelihood (continuous-time TADA).</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi>i</mi><mo>,</mo><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{i,m}</annotation></semantics></math>
-for individual
+represents individual
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>’s
 total learning rate during interval
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
@@ -168,10 +163,14 @@ contributes</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>
 times the probability of not having learned in intervals
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">1, \dots, j</annotation></semantics></math>.
+Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Δ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\Delta_m</annotation></semantics></math>
+is the length of interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
 A censored individual contributes the probability of not learning in any
 interval,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msubsup><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></msubsup><msub><mi>λ</mi><mrow><mi>i</mi><mo>,</mo><mi>m</mi></mrow></msub><msub><mi>Δ</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp\left(-\sum_{m=1}^{T} \lambda_{i,m} \Delta_m\right)</annotation></semantics></math>.
-Discrete-time TADA uses the same intervals: a learner contributes the
+Discrete-time dTADA uses the same intervals: a learner contributes the
 probability of not learning in intervals
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1, \dots, j-1</annotation></semantics></math>
 times the probability of learning within interval
@@ -180,10 +179,10 @@ times the probability of learning within interval
 When individuals enter or leave the population (<a href="#presence">see
 below</a>), each sum starts at the interval in which the individual
 enters and stops at the interval in which it leaves.</p>
-<p><strong>Checking the intervals.</strong>
-<code>get_intervals(event_data)</code> returns the intervals that
-<code><a href="../reference/import_user_STb.html">import_user_STb()</a></code> will use. Use it as the reference when
-building any time-varying input.</p>
+<p>We can use the convenience function
+<code>get_intervals(event_data)</code> to return the intervals that
+<code><a href="../reference/import_user_STb.html">import_user_STb()</a></code> will use. This serves as a hopefully
+useful reference when building any time-varying input.</p>
 </div>
 <div class="section level2">
 <h2 id="dynamic-network-models">Dynamic network models<a class="anchor" aria-label="anchor" href="#dynamic-network-models"></a>

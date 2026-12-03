@@ -26,7 +26,7 @@ library(dplyr)
 
 ## Formatting time-varying data {#intervals}
 
-Anything that changes over time (dynamic networks, time-varying ILVs, dynamic transmission weights, and individuals entering or leaving the population) is supplied per *interval*, defined in this section.
+Anything that changes over time (dynamic networks, time-varying ILVs, dynamic transmission weights, and individuals entering or leaving the population) is supplied per *interval*, as defined in this section.
 
 **Time.** Event times are measured from the start of the observation period (time 0). The observation period ends at `t_end`.
 
@@ -36,27 +36,27 @@ The `time` column of `event_data` records when each individual learned:
 -   `0 < time <= t_end`: the individual learned at that time.
 -   `time > t_end`: the individual did not learn during the observation period (right-censored). This should be entered as `t_end + 1`.
 
-**Intervals.** Let $t_1 < t_2 < \dots < t_M$ be the *distinct* learning times in a trial, sans demonstrators. Individuals who learn at the same time share one $t_m$. Intervals are open on the left and closed on the right:
+**Intervals.** Let $t_1 < t_2 < \dots < t_M$ be the *distinct* learning times in a trial, sans demonstrators. Individuals who learn at the same time share the same $t_m$. Intervals are open on the left and closed on the right:
 
 -   interval 1 is $(0, t_1]$,
 -   interval $m$ is $(t_{m-1}, t_m]$, for $m = 2, \dots, M$,
 -   if at least one individual is censored and $t_M < t_{\text{end}}$, there is one more interval, $(t_M, t_{\text{end}}]$.
 
-A trial therefore has $T = M$ or $T = M + 1$ intervals. We write $\Delta_m$ for the length of interval $m$. If no one is censored, nothing after $t_M$ is modelled, because no one is left who could learn.
+Thus, a trial has either $T = M$ or $T = M + 1$ intervals, depending on whether there are individuals who never learn.
 
-**What happens within an interval.** During interval $m$, an individual counts as informed if it learned at or before the start of the interval: the demonstrators, plus anyone with `time` $\le t_{m-1}$. An individual that learns at $t_m$ is still naive throughout interval $m$. Individuals that learn at the same time therefore do not inform each other.
+During interval $m$, an individual counts as informed if it learned at or before the start of the interval: the demonstrators, plus anyone with `time` $\le t_{m-1}$. An individual that learns at $t_m$ is still naive throughout interval $m$. Individuals that learn at the same time therefore do not inform each other.
 
-Rows with `time = m` in `networks`, `ILV_tv` and `t_weights` give the values for the whole of interval $m$. Together with the set of informed individuals, they determine each naive individual's learning rate during interval $m$.
+Rows with `time = m` in `networks`, `ILV_tv` and `t_weights` give the values for interval $m$. Together with the set of informed individuals, they determine each naive individual's learning rate during $m$.
 
-**Likelihood (continuous-time TADA).** Write $\lambda_{i,m}$ for individual $i$'s total learning rate during interval $m$. It combines the intrinsic rate $\lambda_0$ with the social transmission term. An individual that learns at $t_j$ (the end of interval $j$) contributes
+**Likelihood (continuous-time TADA).** $\lambda_{i,m}$ represents individual $i$'s total learning rate during interval $m$. It combines the intrinsic rate $\lambda_0$ with the social transmission term. An individual that learns at $t_j$ (the end of interval $j$) contributes
 
 $$
 \lambda_{i,j} \, \exp\left(-\sum_{m=1}^{j} \lambda_{i,m} \Delta_m\right),
 $$
 
-that is, the rate of learning at $t_j$ times the probability of not having learned in intervals $1, \dots, j$. A censored individual contributes the probability of not learning in any interval, $\exp\left(-\sum_{m=1}^{T} \lambda_{i,m} \Delta_m\right)$. Discrete-time TADA uses the same intervals: a learner contributes the probability of not learning in intervals $1, \dots, j-1$ times the probability of learning within interval $j$, $1 - \exp(-\lambda_{i,j}\Delta_j)$. When individuals enter or leave the population ([see below](#presence)), each sum starts at the interval in which the individual enters and stops at the interval in which it leaves.
+that is, the rate of learning at $t_j$ times the probability of not having learned in intervals $1, \dots, j$. Here, $\Delta_m$ is the length of interval $m$. A censored individual contributes the probability of not learning in any interval, $\exp\left(-\sum_{m=1}^{T} \lambda_{i,m} \Delta_m\right)$. Discrete-time dTADA uses the same intervals: a learner contributes the probability of not learning in intervals $1, \dots, j-1$ times the probability of learning within interval $j$, $1 - \exp(-\lambda_{i,j}\Delta_j)$. When individuals enter or leave the population ([see below](#presence)), each sum starts at the interval in which the individual enters and stops at the interval in which it leaves.
 
-**Checking the intervals.** `get_intervals(event_data)` returns the intervals that `import_user_STb()` will use. Use it as the reference when building any time-varying input.
+We can use the convenience function `get_intervals(event_data)` to return the intervals that `import_user_STb()` will use. This serves as a hopefully useful reference when building any time-varying input.
 
 ## Dynamic network models
 
