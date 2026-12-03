@@ -14,7 +14,7 @@ for (network in 1:N_networks) {
             freqdep_k = "real net_effect = 0;
 for (network in 1:N_networks) {
   real numer = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real denom = numer + dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real denom = numer + dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real prop = denom > 0 ? numer / denom : 0.0;
   real dini_transformed = dini_func(prop, k_shape[network]);
   net_effect += s_prime[network] * dini_transformed;
@@ -22,7 +22,7 @@ for (network in 1:N_networks) {
             freqdep_f = "real net_effect = 0;
 for (network in 1:N_networks) {
   real active = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real inactive = dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real inactive = dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real frac = 0;
   if ((active + inactive)>0){
     frac = pow(active, f[network]) / (pow(active, f[network]) + pow(inactive, f[network]));
@@ -48,7 +48,7 @@ for (network in 1:N_networks) {
             freqdep_k = "real net_effect = 0;
 for (network in 1:N_networks) {
   real numer = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real denom = numer + dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real denom = numer + dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real prop = denom > 0 ? numer / denom : 0.0;
   real dini_transformed = dini_func(prop, k_shape[network]);
   net_effect += s_prime[network] * dini_transformed;
@@ -56,7 +56,7 @@ for (network in 1:N_networks) {
             freqdep_f = "real net_effect = 0;
 for (network in 1:N_networks) {
   real active = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real inactive = dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real inactive = dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real frac = 0;
   if ((active + inactive)>0){
     frac = pow(active, f[network]) / (pow(active, f[network]) + pow(inactive, f[network]));
@@ -82,7 +82,7 @@ for (network in 1:N_networks) {
             freqdep_k = "real net_effect = 0;
 for (network in 1:N_networks) {
   real numer = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real denom = numer + dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real denom = numer + dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real prop = denom > 0 ? numer / denom : 0.0;
   real dini_transformed = dini_func(prop, k_shape[network]);
   net_effect += s_prime[network,id] * dini_transformed;
@@ -90,7 +90,7 @@ for (network in 1:N_networks) {
             freqdep_f = "real net_effect = 0;
 for (network in 1:N_networks) {
   real active = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real inactive = dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real inactive = dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real frac = 0;
   if ((active + inactive)>0){
     frac = pow(active, f[network]) / (pow(active, f[network]) + pow(inactive, f[network]));
@@ -116,7 +116,7 @@ for (network in 1:N_networks) {
             freqdep_k = "real net_effect = 0;
 for (network in 1:N_networks) {
   real numer = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real denom = numer + dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real denom = numer + dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real prop = denom > 0 ? numer / denom : 0.0;
   real dini_transformed = dini_func(prop, k_shape[network]);
   net_effect += s_prime[network,id] * dini_transformed;
@@ -124,7 +124,7 @@ for (network in 1:N_networks) {
             freqdep_f = "real net_effect = 0;
 for (network in 1:N_networks) {
   real active = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real inactive = dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real inactive = dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real frac = 0;
   if ((active + inactive)>0){
     frac = pow(active, f[network]) / (pow(active, f[network]) + pow(inactive, f[network]));
@@ -150,7 +150,7 @@ for (network in 1:N_networks) {
             freqdep_k = "real net_effect = 0;
 for (network in 1:N_networks) {
   real numer = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real denom = numer + dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real denom = numer + dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real prop = denom > 0 ? numer / denom : 0.0;
   real dini_transformed = dini_func(prop, k_shape);
   net_effect += s_prime * dini_transformed;
@@ -158,7 +158,7 @@ for (network in 1:N_networks) {
             freqdep_f = "real net_effect = 0;
 for (network in 1:N_networks) {
   real active = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real inactive = dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real inactive = dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real frac = 0;
   if ((active + inactive)>0){
     frac = pow(active, f) / (pow(active, f) + pow(inactive, f));
@@ -184,7 +184,7 @@ for (network in 1:N_networks) {
             freqdep_k = "real net_effect = 0;
 for (network in 1:N_networks) {
   real numer = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real denom = numer + dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real denom = numer + dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real prop = denom > 0 ? numer / denom : 0.0;
   real dini_transformed = dini_func(prop, k_shape[id]);
   net_effect += s_prime * dini_transformed;
@@ -192,7 +192,7 @@ for (network in 1:N_networks) {
             freqdep_f = "real net_effect = 0;
 for (network in 1:N_networks) {
   real active = dot_product(A[network, trial, time_step][id, ],Z[trial][time_step, ]);
-  real inactive = dot_product(A[network, trial, time_step][id, ], (1 - Zn[trial][time_step, ]));
+  real inactive = dot_product(A[network, trial, time_step][id, ], (Pres[trial][time_step, ] - Zn[trial][time_step, ]));
   real frac = 0;
   if ((active + inactive)>0){
     frac = pow(active, f[id]) / (pow(active, f[id]) + pow(inactive, f[id]));

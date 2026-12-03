@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">STbayes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,24 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.3.0" id="stbayes-130">STbayes 1.3.0<a class="anchor" aria-label="anchor" href="#stbayes-130"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-3-0"></a></h3>
+<ul><li>Individuals can now enter and leave the population during the diffusion (e.g. births and deaths). Supply optional <code>t_in</code> and <code>t_out</code> columns in <code>event_data</code>. Individuals contribute to the likelihood, to others’ social information, and to the OADA risk set only while present, and are censored at <code>t_out</code> if they leave before learning. Entries and exits split inter-event intervals; the new <code><a href="../reference/get_intervals.html">get_intervals()</a></code> returns the intervals so that dynamic networks, time-varying ILVs and transmission weights can be supplied for each one. <code><a href="../reference/import_NBDA_STb.html">import_NBDA_STb()</a></code> reads the <code>presenceMatrix</code> of NBDA data objects. Not yet supported in <code><a href="../reference/import_user_STb2.html">import_user_STb2()</a></code> or <code><a href="../reference/STb_lfo.html">STb_lfo()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-3-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-0"></a></h3>
+<ul><li><p>Individuals who did not learn during the observation period (<code>time &gt; t_end</code>) now coerced to <code>time = t_end + 1</code> within their trial when imported.</p></li>
+<li><p>Fixed bug in OADA models with transmission weights: the set of individuals who could have learned at each event was computed from the weighted knowledge state, so informed individuals with weights other than 1 were not excluded, and naive individuals were not counted with weight 1. The Stan code now correctly uses the binary knowledge state. OADA models created without transmission weights are unaffected.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-3-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-3-0"></a></h3>
+<ul><li><p>Added a section on individuals entering and leaving the population to the Advanced recipes vignette.</p></li>
+<li><p>Added a section to the Advanced recipes vignette that better defines the intervals used for dynamic networks, time-varying ILVs, transmission weights and presence intervals.</p></li>
+<li><p>Made the interval notation consistent across the Getting started and Advanced recipes vignettes and the <code><a href="../reference/import_user_STb.html">import_user_STb()</a></code> documentation.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.0" id="stbayes-120">STbayes 1.2.0<a class="anchor" aria-label="anchor" href="#stbayes-120"></a></h2>
 <div class="section level3">

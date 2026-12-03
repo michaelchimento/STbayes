@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">STbayes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -265,7 +265,7 @@ trials:</p>
 <span><span class="co">#&gt; Chain 1 Iteration: 800 / 1000 [ 80%]  (Sampling) </span></span>
 <span><span class="co">#&gt; Chain 1 Iteration: 900 / 1000 [ 90%]  (Sampling) </span></span>
 <span><span class="co">#&gt; Chain 1 Iteration: 1000 / 1000 [100%]  (Sampling) </span></span>
-<span><span class="co">#&gt; Chain 1 finished in 0.9 seconds.</span></span>
+<span><span class="co">#&gt; Chain 1 finished in 1.0 seconds.</span></span>
 <span><span class="co">#&gt; 🫴 Use STb_save() to save the fit and chain csvs to a single RDS file. Or don't!</span></span>
 <span></span>
 <span><span class="co"># fit constrained model</span></span>
@@ -374,8 +374,8 @@ for now I’ve kept it separate from <code><a href="../reference/STb_compare.htm
 <code class="sourceCode R"><span><span class="va">lfo_comparison</span> <span class="op">=</span> <span class="fu"><a href="../reference/STb_compare_lfo.html">STb_compare_lfo</a></span><span class="op">(</span><span class="va">output_full</span>, <span class="va">output_asoc</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">lfo_comparison</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        elpd_diff se_diff elpd_lfo se_elpd_lfo  lfoic se_lfoic</span></span>
-<span><span class="co">#&gt; model2       0.0     0.0   -937.2        19.3 1874.4     38.7</span></span>
-<span><span class="co">#&gt; model1      -5.7    16.3   -942.9        18.4 1885.8     36.8</span></span></code></pre></div>
+<span><span class="co">#&gt; model2         0     0.0   -939.3        19.1 1878.6     38.2</span></span>
+<span><span class="co">#&gt; model1        -1     0.4   -940.3        19.0 1880.6     37.9</span></span></code></pre></div>
 <p>We can compare it to the results given by PSIS-LOO. This gives a
 larger elpd_diff, thus a more optimistic opinion about whether the full
 model is more predictive.</p>
@@ -405,7 +405,7 @@ values we removed before prediction.</p>
 <span><span class="va">elpd_diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pointwise_diff</span>, na.rm <span class="op">=</span> <span class="cn">T</span><span class="op">)</span></span>
 <span><span class="va">se_diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">output_full</span>, <span class="st">"pointwise"</span><span class="op">)</span><span class="op">$</span><span class="va">elpd_lfo</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">pointwise_diff</span>, na.rm <span class="op">=</span> <span class="cn">T</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"elpd_diff:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">elpd_diff</span>,<span class="fl">2</span><span class="op">)</span>, <span class="st">"se_diff"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_diff</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "elpd_diff: -5.73 se_diff 16.26"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "elpd_diff: -1.04 se_diff 0.44"</span></span></code></pre></div>
 <p>For the sake of comparison, I rerun with
 <code>lfo_type="sequential"</code> below.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
@@ -430,8 +430,8 @@ values we removed before prediction.</p>
 <code class="sourceCode R"><span><span class="va">lfo_comparison</span> <span class="op">=</span> <span class="fu"><a href="../reference/STb_compare_lfo.html">STb_compare_lfo</a></span><span class="op">(</span><span class="va">output_full</span>, <span class="va">output_asoc</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">lfo_comparison</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        elpd_diff se_diff elpd_lfo se_elpd_lfo  lfoic se_lfoic</span></span>
-<span><span class="co">#&gt; model1       0.0     0.0  -1012.6        12.3 2025.2     24.5</span></span>
-<span><span class="co">#&gt; model2      -4.5     0.5  -1017.1        12.1 2034.2     24.3</span></span></code></pre></div>
+<span><span class="co">#&gt; model2       0.0     0.0  -1014.0        12.2 2028.0     24.3</span></span>
+<span><span class="co">#&gt; model1      -1.5     0.2  -1015.5        12.1 2031.1     24.3</span></span></code></pre></div>
   </main>
 </div>
 

@@ -18,7 +18,24 @@ import_user_STb(
 )
 }
 \arguments{
-\item{event_data}{dataframe with columns id, trial, time, t_end}
+\item{event_data}{dataframe with columns id, trial, time, t_end. Times are
+measured from the start of the observation period, which is time 0, and
+t_end is the end of the observation period. \code{time = 0} marks a demonstrator
+(already informed when observation began; not a learning event), \code{time > t_end}
+marks an individual that did not learn (right-censored; recoded to t_end + 1).
+The distinct learning times t_1 < t_2 < ... define the intervals (0, t_1],
+(t_1, t_2], ..., plus (t_M, t_end] if any individual is censored and the last
+learning time is before t_end (see \code{\link[=get_intervals]{get_intervals()}}). The optional columns
+t_in and t_out give the times at which each individual enters and leaves the
+population (e.g. births and deaths), on the same scale as time and t_end.
+Each individual is
+present during (t_in, t_out], and a learner must have t_in < time <= t_out.
+Individuals only contribute to the likelihood, the social information of
+others, and the OADA risk set while present. Individuals who leave before
+learning are censored at t_out. If the columns are absent (or NA for an
+individual), the individual is assumed present during (0, t_end]. Entries and exits split inter-event intervals,
+so dynamic networks, ILV_tv and t_weights must then be supplied for every
+interval returned by \code{\link[=get_intervals]{get_intervals()}}.}
 
 \item{networks}{Either a dataframe, a bisonr/STRAND fit, a posterior-draw
 array, or a list of bisonr/STRAND fits or posterior-draw arrays. If
@@ -41,7 +58,7 @@ Categorical variables must be factors.}
 
 \item{ILV_tv}{optional dataframe with columns trial, id, time and any
 time-varying variables. Variable values should summarize the variable for
-each inter-acquisition period.}
+each interval: rows with \code{time = m} summarize interval m (see \code{\link[=get_intervals]{get_intervals()}}).}
 
 \item{ILVi}{Optional character vector of column names from ILV metadata to be
 considered when estimating intrinsic rate. If not specified, all ILV are
@@ -55,7 +72,8 @@ all ILV are applied to both.}
 considered in a multiplicative model.}
 
 \item{t_weights}{Optional dataframe with columns trial, id, time and t_weight.
-Transmission rates represent rates of production/relevant cues per inter-event period.}
+Transmission rates represent rates of production/relevant cues per interval:
+rows with \code{time = m} give the rate during interval m (see \code{\link[=get_intervals]{get_intervals()}}).}
 
 \item{high_res}{Boolean indicating whether or not user is providing networks
 and transmission weights per period duration=1}
@@ -88,20 +106,22 @@ ILV_c <- data.frame(
     sex = c(0, 1, 1, 0, 1, 0), # Factor ILVs must be input as numeric
     weight = c(0.5, .25, .3, 0, -.2, -.4)
 )
+# A and D are demonstrators (time = 0), so they do not create intervals.
+# Each trial has 2 intervals: (0, t_1] and (t_1, t_2]
+get_intervals(event_data)
 ILV_tv <- data.frame(
-    trial = c(rep(1, each = 9), rep(2, each = 9)),
-    id = c(rep(LETTERS[1:3], each = 3), rep(LETTERS[4:6], each = 3)),
-    # these times correspond to the inter-acquisition periods
-    # e.g. 1 is from [t_0 to t_1), 2 is [t_1 to t_2), 3 = [t_2 to t_3 or t_end])
-    time = c(rep(1:3, times = 3), rep(1:3, times = 3)),
-    # ensure the variable is summarizing these inter-acquisition time periods
-    dist_from_task = rnorm(18)
+    trial = rep(1:2, each = 6),
+    id = rep(LETTERS[1:6], each = 2),
+    # time = 1 is interval (0, t_1], time = 2 is interval (t_1, t_2]
+    time = rep(1:2, times = 6),
+    # each value summarizes the variable over that interval
+    dist_from_task = rnorm(12)
 )
 t_weights <- data.frame(
-    trial = c(rep(1, each = 9), rep(2, each = 9)),
-    id = c(rep(LETTERS[1:3], each = 3), rep(LETTERS[4:6], each = 3)),
-    time = c(rep(1:3, times = 3), rep(1:3, times = 3)),
-    t_weight = exp(rnorm(18))
+    trial = rep(1:2, each = 6),
+    id = rep(LETTERS[1:6], each = 2),
+    time = rep(1:2, times = 6),
+    t_weight = exp(rnorm(12))
 )
 imported_data <- import_user_STb(
     event_data = event_data,

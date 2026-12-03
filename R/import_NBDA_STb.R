@@ -159,6 +159,17 @@ import_NBDA_STb <- function(nbda_object,
     dim(data_list$D_int) <- dim(data_list$D) # why is r so annoying
     data_list$Z <- sweep(data_list$Zn, MARGIN = 3, STATS = nbda_object@weights, FUN = "*") # mult with weights
 
+    #### Presence ####
+    pres <- presence_from_nbda(nbda_object, event_data, data_list)
+    data_list$entry_idx <- pres$entry_idx
+    data_list$exit_idx <- pres$exit_idx
+    data_list$Pres <- pres$Pres
+    if (pres$has_absence) {
+        message("\U0001F41D presenceMatrix has absences: individuals only count while present.")
+        data_list$Z <- data_list$Z * data_list$Pres
+        data_list$Zn <- data_list$Zn * data_list$Pres
+    }
+
     #### ILV extractions ####
     ILV_datatypes <- c()
     ILV_names <- c()

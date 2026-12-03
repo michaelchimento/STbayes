@@ -691,3 +691,22 @@ test_that("validate_posterior_array checks dimensions before missing values", {
         fixed = TRUE
     )
 })
+
+test_that("non-learner times are set to t_end + 1 within each trial", {
+    ev <- data.frame(
+        trial = c(1, 1, 1, 2, 2, 2),
+        id = c("A", "B", "C", "A", "B", "C"),
+        time = c(2, 11, 15, 3, 21, 99),
+        t_end = c(10, 10, 10, 20, 20, 20)
+    )
+    out <- suppressMessages(standardize_nonlearner_times(ev))
+    expect_equal(out$time, c(2, 11, 11, 3, 21, 21))
+    expect_message(standardize_nonlearner_times(ev), "2 individual")
+    expect_silent(standardize_nonlearner_times(out))
+
+    # different non-learner times no longer create a zero-length interval
+    net <- data.frame(trial = 1, focal = c("A", "A", "B"), other = c("B", "C", "C"), w = 1)
+    dl <- suppressMessages(import_user_STb(ev[ev$trial == 1, ], net))
+    expect_equal(as.vector(dl$D), c(2, 8))
+    expect_equal(nrow(get_intervals(ev[ev$trial == 1, ])), 2)
+})

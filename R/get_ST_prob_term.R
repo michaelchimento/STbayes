@@ -44,7 +44,7 @@ get_ST_prob_term <- function(transmission_func,
     net_expr <- glue::glue("{net_var}[network, {trial_var}, {time_var}][{id_var}, ]")
 
     active_expr <- glue::glue("dot_product({net_expr}, Z[{trial_var}][{time_var}, ])")
-    inactive_expr <- glue::glue("dot_product({net_expr}, (1 - Zn[{trial_var}][{time_var}, ]))")
+    inactive_expr <- glue::glue("dot_product({net_expr}, (Pres[{trial_var}][{time_var}, ] - Zn[{trial_var}][{time_var}, ]))")
 
     st_lines <- switch(transmission_func,
         "standard" = glue::glue("
@@ -88,7 +88,7 @@ get_ST_prob_term <- function(transmission_func,
                 glue::glue("
       for (network in 1:N_networks) {{
           real numer = {active_expr};
-          real denom = numer + dot_product({net_expr}, (1 - Zn[{trial_var}][{time_var}, ]));
+          real denom = numer + dot_product({net_expr}, (Pres[{trial_var}][{time_var}, ] - Zn[{trial_var}][{time_var}, ]));
           real prop = denom > 0 ? numer / denom : 0.0;
           real dini = dini_func(prop, {k_term});
           psocn_sum[network] += ({full_s_term} * dini) / lambda;

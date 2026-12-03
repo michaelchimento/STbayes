@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">STbayes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,13 +108,16 @@ data-set.</li>
 <li>
 <code>time</code>: Integer or float values indicating the time
 (TADA) or order (OADA) in which the individual was recorded as first
-informed/knowledgable. If an individual had the event occur prior to the
-start of the observation period (e.g. pre-trained demonstrator), set as
-0. These left censored individuals will not contribute to the likelihood
-calculation. If an individual never learned during the observation
-period, set its value
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t_{\text{end}}+1</annotation></semantics></math>.
-These will be treated as right-censored individuals in the likelihood
+informed/knowledgable. Times are measured from the start of the
+observation period, which is always time 0. If an individual already
+knew the behaviour when observation began (e.g. a pre-trained
+demonstrator), set <code>time = 0</code>. These left-censored
+individuals are not learning events: they do not contribute to the
+likelihood calculation and only act as sources of social information. If
+an individual never learned during the observation period, set
+<code>time = t_end + 1</code> (any value greater than <code>t_end</code>
+works, and STbayes recodes it to <code>t_end + 1</code>). These will be
+treated as right-censored individuals in the likelihood
 calculation.</li>
 <li>
 <code>t_end</code>: Integer or float value representing the duration
@@ -202,23 +205,33 @@ strongly suggest accounting for all individuals in all data provided to
 this function to avoid any surprises later on in the analysis.</li>
 <li>
 <em>Preprocesses event data.</em> The function sorts events by time
-within each trial and assigns a discrete time index that is used to
-refer to inter-event intervals. E.g. <code>timestep=1</code> corresponds
-to the start of the observation period until the first event. If
-<code>high-res</code> mode is used, all durations are set to 1. It also
-calculates the duration of each of these inter-event intervals. It
-identifies demonstrators (<code>time==0</code>) and right censored
-individuals (<code>time&gt;t_end</code>).</li>
+within each trial and assigns a time index that is used to refer to
+inter-event intervals. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>t</mi><mn>2</mn></msub><mo>&lt;</mo><mi>…</mi><mo>&lt;</mo><msub><mi>t</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">t_1 &lt; t_2 &lt; \dots &lt; t_M</annotation></semantics></math>
+are the distinct learning times in a trial, interval 1 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0, t_1]</annotation></semantics></math>,
+interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>t</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_{m-1}, t_m]</annotation></semantics></math>,
+and, if any individual is censored and the last learning time is before
+<code>t_end</code>, a final interval covers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>M</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_M, t_{\text{end}}]</annotation></semantics></math>.
+<code>get_intervals(event_data)</code> shows the intervals for your
+data, and a detailed explanation can be found in <a href="https://michaelchimento.github.io/STbayes/articles/advanced_recipes.html#intervals">Advanced
+recipes</a>. The function also identifies demonstrators
+(<code>time = 0</code>) and right censored individuals
+(<code>time &gt; t_end</code>).</li>
 <li>
-<em>Preprocesses network data.</em> If static, a single matrix is
-used for all times. If dynamic, it aligns edge weights across trials and
-inter-event intervals. If high resolution, it will collapse data into
-inter-event intervals, multiplying edge weights by transmission weights
-and then dividing by duration. When fitting, this term will be
-multiplied out again by duration, so for linear transmission, this is
-equivalent to running the likelihood in Stan for every single time-step
-and greatly speeds up model fitting. We note that this pre-processing is
-not possible complex transmission models.</li>
+<em>Preprocesses network data.</em> If using static networks, a
+single matrix is used for all times. If dynamic, it aligns edge weights
+across trials and inter-event intervals. If high resolution, it will
+collapse data into inter-event intervals, multiplying edge weights by
+transmission weights and then dividing by duration. When fitting, this
+term will be multiplied out again by duration, so for linear
+transmission, this is equivalent to running the likelihood in Stan for
+every single time-step and greatly speeds up model fitting. We note that
+this pre-processing is not possible complex transmission models.</li>
 <li>
 <em>Preprocesses covariates.</em> The function recognizes and stores
 the roles of ILVs as affecting (or not) the intrinsic rate, the social
@@ -349,22 +362,22 @@ more details</li>
 <span><span class="co">#&gt; Chain 2 Iteration:    1 / 2000 [  0%]  (Warmup) </span></span>
 <span><span class="co">#&gt; Chain 3 Iteration:    1 / 2000 [  0%]  (Warmup) </span></span>
 <span><span class="co">#&gt; Chain 4 Iteration:    1 / 2000 [  0%]  (Warmup) </span></span>
-<span><span class="co">#&gt; Chain 4 Iteration: 1000 / 2000 [ 50%]  (Warmup) </span></span>
-<span><span class="co">#&gt; Chain 4 Iteration: 1001 / 2000 [ 50%]  (Sampling) </span></span>
-<span><span class="co">#&gt; Chain 1 Iteration: 1000 / 2000 [ 50%]  (Warmup) </span></span>
-<span><span class="co">#&gt; Chain 1 Iteration: 1001 / 2000 [ 50%]  (Sampling) </span></span>
 <span><span class="co">#&gt; Chain 2 Iteration: 1000 / 2000 [ 50%]  (Warmup) </span></span>
 <span><span class="co">#&gt; Chain 2 Iteration: 1001 / 2000 [ 50%]  (Sampling) </span></span>
+<span><span class="co">#&gt; Chain 1 Iteration: 1000 / 2000 [ 50%]  (Warmup) </span></span>
+<span><span class="co">#&gt; Chain 1 Iteration: 1001 / 2000 [ 50%]  (Sampling) </span></span>
+<span><span class="co">#&gt; Chain 4 Iteration: 1000 / 2000 [ 50%]  (Warmup) </span></span>
+<span><span class="co">#&gt; Chain 4 Iteration: 1001 / 2000 [ 50%]  (Sampling) </span></span>
 <span><span class="co">#&gt; Chain 3 Iteration: 1000 / 2000 [ 50%]  (Warmup) </span></span>
 <span><span class="co">#&gt; Chain 3 Iteration: 1001 / 2000 [ 50%]  (Sampling) </span></span>
-<span><span class="co">#&gt; Chain 4 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
-<span><span class="co">#&gt; Chain 4 finished in 6.6 seconds.</span></span>
 <span><span class="co">#&gt; Chain 2 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
-<span><span class="co">#&gt; Chain 3 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
+<span><span class="co">#&gt; Chain 4 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
 <span><span class="co">#&gt; Chain 2 finished in 7.0 seconds.</span></span>
-<span><span class="co">#&gt; Chain 3 finished in 7.0 seconds.</span></span>
+<span><span class="co">#&gt; Chain 4 finished in 6.9 seconds.</span></span>
 <span><span class="co">#&gt; Chain 1 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
-<span><span class="co">#&gt; Chain 1 finished in 7.2 seconds.</span></span>
+<span><span class="co">#&gt; Chain 3 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
+<span><span class="co">#&gt; Chain 1 finished in 7.1 seconds.</span></span>
+<span><span class="co">#&gt; Chain 3 finished in 7.0 seconds.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; All 4 chains finished successfully.</span></span>
 <span><span class="co">#&gt; Mean chain execution time: 7.0 seconds.</span></span>
@@ -399,11 +412,11 @@ below:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/STb_summary.html">STb_summary</a></span><span class="op">(</span><span class="va">full_fit</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           Parameter Median   MAD CI_Lower CI_Upper ess_bulk ess_tail  Rhat</span></span>
-<span><span class="co">#&gt; 1 log_lambda_0_mean -6.889 0.466   -7.877   -6.053 2013.413 2235.795 1.002</span></span>
-<span><span class="co">#&gt; 2  log_s_prime_mean -5.367 0.170   -5.739   -5.036 2490.635 1919.723 1.000</span></span>
-<span><span class="co">#&gt; 3          lambda_0  0.001 0.000    0.000    0.002 2013.425 2235.795 1.001</span></span>
-<span><span class="co">#&gt; 4                 s  4.586 2.363    1.021   12.514 1754.727 2029.137 1.002</span></span>
-<span><span class="co">#&gt; 5     percent_ST[1]  0.819 0.046    0.716    0.894 1754.737 2029.137 1.001</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 log_lambda_0_mean -6.889 0.466   -7.877   -6.053 2013.424 2235.795 1.002</span></span>
+<span><span class="co">#&gt; 2  log_s_prime_mean -5.367 0.170   -5.739   -5.036 2490.610 1919.723 1.000</span></span>
+<span><span class="co">#&gt; 3          lambda_0  0.001 0.000    0.000    0.002 2013.424 2235.795 1.001</span></span>
+<span><span class="co">#&gt; 4                 s  4.586 2.363    1.021   12.514 1754.724 2029.137 1.002</span></span>
+<span><span class="co">#&gt; 5     percent_ST[1]  0.819 0.046    0.716    0.894 1754.724 2029.137 1.001</span></span></code></pre></div>
 <p>The most important output are the intrinsic rate (lambda_0), and the
 relative strength of social transmission (s), whose interpretations are
 the same as the NBDA package. The relative strength of social
@@ -631,18 +644,18 @@ to the full model fit.</p>
 <span><span class="co">#&gt; Chain 3 Iteration: 1001 / 2000 [ 50%]  (Sampling) </span></span>
 <span><span class="co">#&gt; Chain 4 Iteration:    1 / 2000 [  0%]  (Warmup) </span></span>
 <span><span class="co">#&gt; Chain 1 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
-<span><span class="co">#&gt; Chain 2 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
 <span><span class="co">#&gt; Chain 4 Iteration: 1000 / 2000 [ 50%]  (Warmup) </span></span>
 <span><span class="co">#&gt; Chain 4 Iteration: 1001 / 2000 [ 50%]  (Sampling) </span></span>
-<span><span class="co">#&gt; Chain 1 finished in 0.2 seconds.</span></span>
-<span><span class="co">#&gt; Chain 2 finished in 0.2 seconds.</span></span>
+<span><span class="co">#&gt; Chain 1 finished in 0.3 seconds.</span></span>
+<span><span class="co">#&gt; Chain 2 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
 <span><span class="co">#&gt; Chain 3 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
 <span><span class="co">#&gt; Chain 4 Iteration: 2000 / 2000 [100%]  (Sampling) </span></span>
+<span><span class="co">#&gt; Chain 2 finished in 0.3 seconds.</span></span>
 <span><span class="co">#&gt; Chain 3 finished in 0.2 seconds.</span></span>
-<span><span class="co">#&gt; Chain 4 finished in 0.2 seconds.</span></span>
+<span><span class="co">#&gt; Chain 4 finished in 0.3 seconds.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; All 4 chains finished successfully.</span></span>
-<span><span class="co">#&gt; Mean chain execution time: 0.2 seconds.</span></span>
+<span><span class="co">#&gt; Mean chain execution time: 0.3 seconds.</span></span>
 <span><span class="co">#&gt; Total execution time: 0.4 seconds.</span></span>
 <span><span class="co">#&gt; 🫴 Use STb_save() to save the fit and chain csvs to a single RDS file. Or don't!</span></span></code></pre></div>
 <p>If you are familiar with loo or have your own pipeline, then you can

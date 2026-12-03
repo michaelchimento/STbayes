@@ -218,3 +218,25 @@ get_full_dyad_ids <- function(P) {
 
     list(focal_ID = focal_ID, other_ID = other_ID)
 }
+
+#' standardize_nonlearner_times()
+#'
+#' Sets time = t_end + 1 (per trial) for every individual that did not learn
+#' during the observation period (time > t_end). Without this, non-learners with
+#' different time values would each get their own zero-length interval at t_end.
+#' @param event_data dataframe with columns trial, time, t_end
+#' @return event_data with non-learner times standardized
+#' @noRd
+standardize_nonlearner_times <- function(event_data) {
+    trial_t_end <- stats::ave(event_data$t_end, as.character(event_data$trial), FUN = max)
+    nonlearner <- event_data$time > event_data$t_end
+    to_change <- nonlearner & event_data$time != trial_t_end + 1
+    if (any(to_change)) {
+        message(paste0(
+            "ℹ️ Set time = t_end + 1 for ", sum(to_change),
+            " individual(s) who did not learn during the observation period."
+        ))
+        event_data$time[nonlearner] <- trial_t_end[nonlearner] + 1
+    }
+    event_data
+}

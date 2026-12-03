@@ -1,3 +1,23 @@
+# STbayes 1.3.0
+
+## New features
+
+- Individuals can now enter and leave the population during the diffusion (e.g. births and deaths). Supply optional ```t_in``` and ```t_out``` columns in ```event_data```. Individuals contribute to the likelihood, to others' social information, and to the OADA risk set only while present, and are censored at ```t_out``` if they leave before learning. Entries and exits split inter-event intervals; the new ```get_intervals()``` returns the intervals so that dynamic networks, time-varying ILVs and transmission weights can be supplied for each one. ```import_NBDA_STb()``` reads the ```presenceMatrix``` of NBDA data objects. Not yet supported in ```import_user_STb2()``` or ```STb_lfo()```.
+
+## Bug fixes
+
+- Individuals who did not learn during the observation period (```time > t_end```) now coerced to ```time = t_end + 1``` within their trial when imported.
+
+- Fixed bug in OADA models with transmission weights: the set of individuals who could have learned at each event was computed from the weighted knowledge state, so informed individuals with weights other than 1 were not excluded, and naive individuals were not counted with weight 1. The Stan code now correctly uses the binary knowledge state. OADA models created without transmission weights are unaffected.
+
+## Documentation
+
+- Added a section on individuals entering and leaving the population to the Advanced recipes vignette.
+
+- Added a section to the Advanced recipes vignette that better defines the intervals used for dynamic networks, time-varying ILVs, transmission weights and presence intervals.
+
+- Made the interval notation consistent across the Getting started and Advanced recipes vignettes and the ```import_user_STb()``` documentation.
+
 # STbayes 1.2.0
 
 ## New features

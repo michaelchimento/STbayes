@@ -665,6 +665,9 @@ data {{
     {if (model_type=='full') {network_declaration} else ''}
     array[K] matrix[T_max, P] Z;   // Knowledge state * cue matrix
     array[K] matrix[T_max, P] Zn;   // Knowledge state
+    array[K, P] int<lower=1> entry_idx; // first interval each individual is present
+    array[K, P] int<lower=0> exit_idx;  // last interval each individual is present
+    array[K] matrix[T_max, P] Pres;     // presence (1 = present, 0 = absent)
     {ILV_declaration}
     int<lower=0> N_veff;
     {if (est_acqTime) 'array[K] int<lower=0> time_max; //Duration of obs period for each trial' else ''}
@@ -839,7 +842,7 @@ model {{
             int learn_time = t[trial, id];
 
             if (learn_time > 0) {{
-                for (time_step in 1:learn_time) {{
+                for (time_step in entry_idx[trial, id]:learn_time) {{
                         {if (intrinsic_rate=='weibull') 'real t_end = sum(D[trial, 1:time_step]);
                                                          real t_start = t_end - D[trial, time_step];' else ''}
                     real ind_term = {ILVi_variable_effects};
@@ -857,7 +860,7 @@ model {{
         if (N_c[trial] > 0) {{
             for (c in 1:N_c[trial]) {{
                 int id = ind_id[trial, N[trial] + c];
-                    for (time_step in 1:T[trial]) {{
+                    for (time_step in entry_idx[trial, id]:exit_idx[trial, id]) {{
                         {if (intrinsic_rate=='weibull') 'real t_end = sum(D[trial, 1:time_step]);
                                                          real t_start = t_end - D[trial, time_step];' else ''}
                         real ind_term = {ILVi_variable_effects};
@@ -888,9 +891,9 @@ model {{
             acquisition_time[trial, n] = -1; // any ind predicted as censored will take -1 val
             real cum_hazard = 0;
             real threshold = -log(uniform_rng(0,1));
-            real global_time = 0;
+            real global_time = sum(D[trial, 1:(entry_idx[trial, id] - 1)]); // time at entry
 
-            for (time_step in 1:T[trial]) {{
+            for (time_step in entry_idx[trial, id]:exit_idx[trial, id]) {{
                 real dt = D[trial, time_step];   // inter-event interval length
                 {if (intrinsic_rate=='weibull') 'real t_end = global_time + dt;
                                                  real t_start = global_time;' else ''}
@@ -930,8 +933,8 @@ model {{
             real cum_hazard = 0;
             real threshold = -log(uniform_rng(0, 1));
             int dt = 1; // dumbly set this so i don't need to add more logic to the code generator
-            int global_time = 1;
-            for (time_step in 1:T[trial]) {{
+            int global_time = 1 + sum(D_int[trial, 1:(entry_idx[trial, id] - 1)]); // time at entry
+            for (time_step in entry_idx[trial, id]:exit_idx[trial, id]) {{
                 for (micro_time in 1:D_int[trial, time_step]){{
                    {if (intrinsic_rate=='weibull') 'real t_end = global_time + dt;
                    real t_start = global_time;' else ''}
@@ -996,7 +999,7 @@ generated quantities {{
 
             if (learn_time > 0){{
                 real cum_hazard = 0; //set val before adding
-                for (time_step in 1:learn_time) {{
+                for (time_step in entry_idx[trial, id]:learn_time) {{
                     {if (intrinsic_rate=='weibull') 'real t_end = sum(D[trial, 1:time_step]);
                                                      real t_start = t_end - D[trial, time_step];' else ''}
                     real ind_term = {ILVi_variable_effects};
@@ -1017,10 +1020,10 @@ generated quantities {{
         if (N_c[trial] > 0) {{
             for (c in 1:N_c[trial]) {{
                 int id = ind_id[trial, N[trial] + c];
-                int censor_time = T[trial]; // Censoring time (end of observation)
+                int censor_time = exit_idx[trial, id]; // Censoring time (exit or end of observation)
                     // compute cumulative hazard up to the censoring time
                     real cum_hazard = 0;
-                    for (time_step in 1:censor_time) {{
+                    for (time_step in entry_idx[trial, id]:censor_time) {{
                        {if (intrinsic_rate=='weibull') 'real t_end = sum(D[trial, 1:time_step]);
                                                         real t_start = t_end - D[trial, time_step];' else ''}
                         real ind_term = {ILVi_variable_effects};

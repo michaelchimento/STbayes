@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">STbayes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,55 +74,186 @@ STbayes.</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://michaelchimento.github.io/STbayes">STbayes</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
+<h2 id="intervals">Formatting time-varying data<a class="anchor" aria-label="anchor" href="#intervals"></a>
+</h2>
+<p>Anything that changes over time (dynamic networks, time-varying ILVs,
+dynamic transmission weights, and individuals entering or leaving the
+population) is supplied per <em>interval</em>, defined in this
+section.</p>
+<p><strong>Time.</strong> Event times are measured from the start of the
+observation period (time 0). The observation period ends at
+<code>t_end</code>.</p>
+<p>The <code>time</code> column of <code>event_data</code> records when
+each individual learned:</p>
+<ul>
+<li>
+<code>time = 0</code>: the individual is a demonstrator. It already
+knew the behaviour when observation began. A demonstrator is not a
+learning event and does not contribute to the likelihood. It only acts
+as a source of social information.</li>
+<li>
+<code>0 &lt; time &lt;= t_end</code>: the individual learned at that
+time.</li>
+<li>
+<code>time &gt; t_end</code>: the individual did not learn during
+the observation period (right-censored). This should be entered as
+<code>t_end + 1</code>.</li>
+</ul>
+<p><strong>Intervals.</strong> Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>t</mi><mn>2</mn></msub><mo>&lt;</mo><mi>…</mi><mo>&lt;</mo><msub><mi>t</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">t_1 &lt; t_2 &lt; \dots &lt; t_M</annotation></semantics></math>
+be the <em>distinct</em> learning times in a trial, sans demonstrators.
+Individuals who learn at the same time share one
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>m</mi></msub><annotation encoding="application/x-tex">t_m</annotation></semantics></math>.
+Intervals are open on the left and closed on the right:</p>
+<ul>
+<li>interval 1 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0, t_1]</annotation></semantics></math>,</li>
+<li>interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>t</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_{m-1}, t_m]</annotation></semantics></math>,
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">m = 2, \dots, M</annotation></semantics></math>,</li>
+<li>if at least one individual is censored and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>M</mi></msub><mo>&lt;</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub></mrow><annotation encoding="application/x-tex">t_M &lt; t_{\text{end}}</annotation></semantics></math>,
+there is one more interval,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>M</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_M, t_{\text{end}}]</annotation></semantics></math>.</li>
+</ul>
+<p>A trial therefore has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">T = M</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>M</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">T = M + 1</annotation></semantics></math>
+intervals. We write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Δ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\Delta_m</annotation></semantics></math>
+for the length of interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
+If no one is censored, nothing after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>M</mi></msub><annotation encoding="application/x-tex">t_M</annotation></semantics></math>
+is modelled, because no one is left who could learn.</p>
+<p><strong>What happens within an interval.</strong> During interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>,
+an individual counts as informed if it learned at or before the start of
+the interval: the demonstrators, plus anyone with <code>time</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><msub><mi>t</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\le t_{m-1}</annotation></semantics></math>.
+An individual that learns at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>m</mi></msub><annotation encoding="application/x-tex">t_m</annotation></semantics></math>
+is still naive throughout interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
+Individuals that learn at the same time therefore do not inform each
+other.</p>
+<p>Rows with <code>time = m</code> in <code>networks</code>,
+<code>ILV_tv</code> and <code>t_weights</code> give the values for the
+whole of interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
+Together with the set of informed individuals, they determine each naive
+individual’s learning rate during interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.</p>
+<p><strong>Likelihood (continuous-time TADA).</strong> Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi>i</mi><mo>,</mo><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{i,m}</annotation></semantics></math>
+for individual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>’s
+total learning rate during interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
+It combines the intrinsic rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\lambda_0</annotation></semantics></math>
+with the social transmission term. An individual that learns at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>
+(the end of interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>)
+contributes</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>j</mi></munderover><msub><mi>λ</mi><mrow><mi>i</mi><mo>,</mo><mi>m</mi></mrow></msub><msub><mi>Δ</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\lambda_{i,j} \, \exp\left(-\sum_{m=1}^{j} \lambda_{i,m} \Delta_m\right),
+</annotation></semantics></math></p>
+<p>that is, the rate of learning at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>
+times the probability of not having learned in intervals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">1, \dots, j</annotation></semantics></math>.
+A censored individual contributes the probability of not learning in any
+interval,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msubsup><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></msubsup><msub><mi>λ</mi><mrow><mi>i</mi><mo>,</mo><mi>m</mi></mrow></msub><msub><mi>Δ</mi><mi>m</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp\left(-\sum_{m=1}^{T} \lambda_{i,m} \Delta_m\right)</annotation></semantics></math>.
+Discrete-time TADA uses the same intervals: a learner contributes the
+probability of not learning in intervals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1, \dots, j-1</annotation></semantics></math>
+times the probability of learning within interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>λ</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><msub><mi>Δ</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1 - \exp(-\lambda_{i,j}\Delta_j)</annotation></semantics></math>.
+When individuals enter or leave the population (<a href="#presence">see
+below</a>), each sum starts at the interval in which the individual
+enters and stops at the interval in which it leaves.</p>
+<p><strong>Checking the intervals.</strong>
+<code>get_intervals(event_data)</code> returns the intervals that
+<code><a href="../reference/import_user_STb.html">import_user_STb()</a></code> will use. Use it as the reference when
+building any time-varying input.</p>
+</div>
+<div class="section level2">
 <h2 id="dynamic-network-models">Dynamic network models<a class="anchor" aria-label="anchor" href="#dynamic-network-models"></a>
 </h2>
-<p>Dynamic networks that change over the observation period may also be
-input by adding an optional column <code>time</code> containing integers
-indicating which time-step the edges belong to. The network should be
-summarized for each inter-event period. For example, if the user’s
-observation period included 10 events and the dataset does not contain
-censored individuals, they should supply edge weights from 10 networks
-in total, where <code>time=1</code> should contain the network
-representing the period from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>e</mi><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[t_0, t_{e1})</annotation></semantics></math>,
-<code>time=2</code> represents
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mrow><mi>e</mi><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>e</mi><mn>2</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[t_{e1}, t_{e2})</annotation></semantics></math>,
-and <code>time=10</code> represents from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>t</mi><mrow><mi>e</mi><mn>9</mn></mrow></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">e10</mtext></msub><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_{e9}, t_{\text{e10}}]</annotation></semantics></math>.
-if the user’s observation period included 10 events and the dataset does
-contain censored individuals, they should supply edge weights from 11
-networks in total, where <code>time=1</code> should contain the network
-representing the period from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>e</mi><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[t_0, t_{e1})</annotation></semantics></math>,
-<code>time=2</code> represents
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mrow><mi>e</mi><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>e</mi><mn>2</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[t_{e1}, t_{e2})</annotation></semantics></math>,
-and <code>time=11</code> represents from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>t</mi><mrow><mi>e</mi><mn>10</mn></mrow></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_{e10}, t_{\text{end}}]</annotation></semantics></math>.</p>
+<p>Dynamic networks that change over the observation period are supplied
+by adding a <code>time</code> column to <code>networks</code>. Rows with
+<code>time = m</code> contain the edge weights summarized over interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+(<a href="#intervals">defined above</a>): <code>time = 1</code> covers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0, t_1]</annotation></semantics></math>,
+<code>time = 2</code> covers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo>,</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_1, t_2]</annotation></semantics></math>,
+and so on. You need one network for every interval, i.e. one per
+distinct learning time, plus one for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>M</mi></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_M, t_{\text{end}}]</annotation></semantics></math>
+if any individual is censored and the last learning time is before
+<code>t_end</code>.</p>
+<p>For example, with 10 learning events at 10 different times and no
+censored individuals, you supply 10 networks: <code>time = 1</code> for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0, t_1]</annotation></semantics></math>
+through <code>time = 10</code> for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>9</mn></msub><mo>,</mo><msub><mi>t</mi><mn>10</mn></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_9, t_{10}]</annotation></semantics></math>.
+If some individuals are censored and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>10</mn></msub><mo>&lt;</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub></mrow><annotation encoding="application/x-tex">t_{10} &lt; t_{\text{end}}</annotation></semantics></math>,
+you supply 11 networks, where <code>time = 11</code> covers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>10</mn></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_{10}, t_{\text{end}}]</annotation></semantics></math>.
+If two of the 10 learners learned at the same time, there are only 9
+distinct learning times and one fewer network.</p>
 <p>In the toy example below, we create a dynamic foveation network
-(indicating whether or not the focal individual foveated at the other
-individual) in a group of 3 individuals. None of the individuals are
-censored, so we only need to provide networks summarized over three
-timesteps:</p>
+(indicating whether or not the focal individual looked at the other
+individual) in a group of 3 individuals. A is a demonstrator
+(<code>time = 0</code>), B learns at 3, C learns at 5, and no one is
+censored:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">event_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    trial <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>    id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span><span class="op">)</span>,</span>
+<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span>, <span class="co"># A is a demonstrator, B and C learn during observation</span></span>
+<span>    t_end <span class="op">=</span> <span class="fl">10</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/get_intervals.html">get_intervals</a></span><span class="op">(</span><span class="va">event_data</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   trial interval interval_start interval_end duration</span></span>
+<span><span class="co">#&gt; 1     1        1              0            3        3</span></span>
+<span><span class="co">#&gt; 2     1        2              3            5        2</span></span></code></pre></div>
+<p>A’s <code>time = 0</code> does not create an interval, so there are
+two intervals:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0, 3]</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(3, 5]</annotation></semantics></math>.
+No network is needed for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(5, 10]</annotation></semantics></math>,
+because everyone has learned by then. We therefore supply networks for
+two time values:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">networks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    trial <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>    focal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>,</span>
-<span>             <span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>,</span>
-<span>             <span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>
+<span>              <span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>
 <span>    other <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"C"</span>,</span>
-<span>           <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"C"</span>,</span>
-<span>           <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"C"</span><span class="op">)</span>,</span>
-<span>    foveation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="co">#summarizes from start of obs period to first event</span></span>
-<span>                <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="co">#summarizes from first event to second event</span></span>
-<span>                <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="co">#summarizes from second event to final event,</span></span>
-<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, each<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span>
+<span>              <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"C"</span><span class="op">)</span>,</span>
+<span>    foveation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="co"># time = 1: interval (0, 3]. Only A is informed.</span></span>
+<span>                  <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, <span class="co"># time = 2: interval (3, 5]. A and B are informed.</span></span>
+<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="censored-individuals-in-dynamic-network-models">Censored individuals in dynamic network models<a class="anchor" aria-label="anchor" href="#censored-individuals-in-dynamic-network-models"></a>
 </h3>
 <p>To illustrate how data should be formatted if censored individuals
 are present, let’s load example dataframes of events and networks:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">events_dynamic_network_ex</span><span class="op">)</span></span>
 <span><span class="va">events_dynamic_network_ex</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span><span class="op">&gt;</span><span class="va">t_end</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 4</span></span></span>
@@ -134,8 +265,20 @@ are present, let’s load example dataframes of events and networks:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>    10     1  <span style="text-decoration: underline;">1</span>884  <span style="text-decoration: underline;">1</span>883</span></span></code></pre></div>
 <p>4 of 10 individuals were not observed producing the target behaviour
 within the observation period, so they are coded as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mrow><mi>e</mi><mi>n</mi><mi>d</mi></mrow></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t_{end}+1</annotation></semantics></math>.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code>t_end + 1</code> (here 1884). The 6 learners learned at 6
+different times, and the last of these (1748) is before
+<code>t_end</code> (1883), so there are 7 intervals:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/get_intervals.html">get_intervals</a></span><span class="op">(</span><span class="va">events_dynamic_network_ex</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   trial interval interval_start interval_end duration</span></span>
+<span><span class="co">#&gt; 1     1        1              0          473      473</span></span>
+<span><span class="co">#&gt; 2     1        2            473         1140      667</span></span>
+<span><span class="co">#&gt; 3     1        3           1140         1150       10</span></span>
+<span><span class="co">#&gt; 4     1        4           1150         1308      158</span></span>
+<span><span class="co">#&gt; 5     1        5           1308         1395       87</span></span>
+<span><span class="co">#&gt; 6     1        6           1395         1748      353</span></span>
+<span><span class="co">#&gt; 7     1        7           1748         1883      135</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">networks_dynamic_network_ex</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">networks_dynamic_network_ex</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      trial       focal          other           avf              dist      </span></span>
@@ -152,17 +295,17 @@ within the observation period, so they are coded as
 <span><span class="co">#&gt;  Mean   :4  </span></span>
 <span><span class="co">#&gt;  3rd Qu.:6  </span></span>
 <span><span class="co">#&gt;  Max.   :7</span></span></code></pre></div>
-<p>For each time interval, we have 2 networks (<code>avf, dist</code>)
-summarizing the edges between focal and other for that time interval.
-Edges coded with <code>time=1</code> summarizes the time period from the
-start of the observation period until the first event
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>t</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_{start}, t_1]</annotation></semantics></math>.
-Edges coded with <code>time=7</code> summarizes the time period from the
-final event to the end of the observation period
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>t</mi><mn>6</mn></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>e</mi><mi>n</mi><mi>d</mi></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_6, t_{end}]</annotation></semantics></math>.</p>
+<p>For each interval, we have 2 networks (<code>avf, dist</code>)
+summarizing the edges between focal and other during that interval.
+Edges with <code>time = 1</code> summarize interval 1, from the start of
+the observation period to the first learning event:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>473</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0, t_1] = (0, 473]</annotation></semantics></math>.
+Edges with <code>time = 7</code> summarize the final interval, from the
+last learning event to the end of the observation period:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>6</mn></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1748</mn><mo>,</mo><mn>1883</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_6, t_{\text{end}}] = (1748, 1883]</annotation></semantics></math>.</p>
 <p>We can then feed these into STbayes as usual. These are directed
 networks, so we also include that info in the arguments:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/import_user_STb.html">import_user_STb</a></span><span class="op">(</span></span>
 <span>    event_data <span class="op">=</span> <span class="va">events_dynamic_network_ex</span>,</span>
 <span>    networks <span class="op">=</span> <span class="va">networks_dynamic_network_ex</span>,</span>
@@ -171,13 +314,105 @@ networks, so we also include that info in the arguments:</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="presence">Individuals entering and leaving the population<a class="anchor" aria-label="anchor" href="#presence"></a>
+</h2>
+<p>In some systems, individuals are born, die, immigrate or emigrate
+during the diffusion. Add the optional columns <code>t_in</code> and
+<code>t_out</code> to <code>event_data</code> to give the time each
+individual enters and leaves. They are on the same scale as
+<code>time</code> and <code>t_end</code>, measured from the start of the
+observation period at 0.</p>
+<p>Each individual has one presence interval,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">in</mtext></msub><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">out</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(t_{\text{in}}, t_{\text{out}}]</annotation></semantics></math>,
+open on the left and closed on the right like the <a href="#intervals">intervals above</a>. When present, individuals
+contribute to the likelihood, to the social information available to
+others, and (for OADA) to the set of individuals that could have
+learned.</p>
+<ul>
+<li>A learner must satisfy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mtext mathvariant="normal">in</mtext></msub><mo>&lt;</mo></mrow><annotation encoding="application/x-tex">t_{\text{in}} &lt;</annotation></semantics></math><code>time</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><msub><mi>t</mi><mtext mathvariant="normal">out</mtext></msub></mrow><annotation encoding="application/x-tex">\le t_{\text{out}}</annotation></semantics></math>:
+it has to enter before it learns, and it can learn up to and including
+the moment it leaves.</li>
+<li>An individual that leaves before learning is censored at
+<code>t_out</code>. Its likelihood term is the probability of not
+learning between <code>t_in</code> and <code>t_out</code>.</li>
+<li>A demonstrator (<code>time = 0</code>) is informed for as long as it
+is present. <code>t_in</code> and <code>t_out</code> only limit when it
+can inform others. A demonstrator with <code>t_in &gt; 0</code> arrives
+already knowing the behaviour.</li>
+<li>
+<code>t_in = 0</code> (or any value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\le 0</annotation></semantics></math>)
+means present from the start of the observation period.
+<code>t_out</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≥</mo><annotation encoding="application/x-tex">\ge</annotation></semantics></math><code>t_end</code> means present until the end.</li>
+<li>If the columns are missing, or a value is <code>NA</code>, the
+individual is assumed present for the whole observation period,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mtext mathvariant="normal">end</mtext></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0, t_{\text{end}}]</annotation></semantics></math>.</li>
+</ul>
+<p>In the example below, demonstrator A informs others only during
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0, 6]</annotation></semantics></math>,
+and E is censored at 7:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">event_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    trial <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>    id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>, <span class="st">"E"</span>, <span class="st">"F"</span>, <span class="st">"G"</span><span class="op">)</span>,</span>
+<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">9</span>, <span class="fl">11</span>, <span class="fl">11</span>, <span class="fl">8</span><span class="op">)</span>,</span>
+<span>    t_end <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>    t_in <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1.5</span>, <span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">4.5</span>, <span class="fl">0</span><span class="op">)</span>, <span class="co"># C, D, F are born during the diffusion</span></span>
+<span>    t_out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">7</span>, <span class="fl">10</span>, <span class="fl">8</span><span class="op">)</span> <span class="co"># demonstrator A dies at 6, E dies at 7 without learning</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Entries and exits split the inter-event intervals: every
+<code>t_in</code> and <code>t_out</code> that falls strictly between 0
+and the end of the last interval becomes an extra interval boundary. In
+the example above, the learning times 2, 5, 8 and 9 give 4 intervals,
+and because E and F are censored there is a fifth,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(9, 10]</annotation></semantics></math>.
+The entries at 1.5, 3 and 4.5 and the exits at 6 and 7 add 5 more
+boundaries, giving 10 intervals in total. (Notice that exits at 8 and 10
+coincide with existing boundaries, and do not create any additional
+intervals.) When <code>t_in</code>/<code>t_out</code> are supplied,
+dynamic networks, time-varying ILVs and dynamic transmission weights
+<strong>must</strong> have one <code>time</code> value per interval.
+<code><a href="../reference/get_intervals.html">get_intervals()</a></code> returns the intervals that
+<code><a href="../reference/import_user_STb.html">import_user_STb()</a></code> will use, which you can use as the
+reference to build those inputs:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/get_intervals.html">get_intervals</a></span><span class="op">(</span><span class="va">event_data</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    trial interval interval_start interval_end duration</span></span>
+<span><span class="co">#&gt; 1      1        1            0.0          1.5      1.5</span></span>
+<span><span class="co">#&gt; 2      1        2            1.5          2.0      0.5</span></span>
+<span><span class="co">#&gt; 3      1        3            2.0          3.0      1.0</span></span>
+<span><span class="co">#&gt; 4      1        4            3.0          4.5      1.5</span></span>
+<span><span class="co">#&gt; 5      1        5            4.5          5.0      0.5</span></span>
+<span><span class="co">#&gt; 6      1        6            5.0          6.0      1.0</span></span>
+<span><span class="co">#&gt; 7      1        7            6.0          7.0      1.0</span></span>
+<span><span class="co">#&gt; 8      1        8            7.0          8.0      1.0</span></span>
+<span><span class="co">#&gt; 9      1        9            8.0          9.0      1.0</span></span>
+<span><span class="co">#&gt; 10     1       10            9.0         10.0      1.0</span></span></code></pre></div>
+<p>For example, a time-varying ILV that only changes at learning events
+can be expanded onto these intervals by repeating the value of the
+inter-event interval each one falls in. The data are then imported as
+usual:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/combn.html" class="external-link">combn</a></span><span class="op">(</span><span class="va">event_data</span><span class="op">$</span><span class="va">id</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">networks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>trial <span class="op">=</span> <span class="fl">1</span>, focal <span class="op">=</span> <span class="va">pairs</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, other <span class="op">=</span> <span class="va">pairs</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, assoc <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">data_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/import_user_STb.html">import_user_STb</a></span><span class="op">(</span><span class="va">event_data</span>, <span class="va">networks</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/import_NBDA_STb.html">import_NBDA_STb()</a></code> also reads the
+<code>presenceMatrix</code> of an NBDA data object. STbayes supports one
+presence interval per individual, so an individual cannot leave and
+later return. <code><a href="../reference/STb_lfo.html">STb_lfo()</a></code> and <code><a href="../reference/import_user_STb2.html">import_user_STb2()</a></code>
+do not yet support <code>t_in</code>/<code>t_out</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="multi-network-models">Multi-network models<a class="anchor" aria-label="anchor" href="#multi-network-models"></a>
 </h2>
 <p>To create a multi-network model, you can just add more columns to the
 <code>networks</code> data-frame. Below is a toy data-set of two trials
 each with 3 individuals, and we define a kin and inverse distance
 network.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">event_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    trial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
 <span>    id <span class="op">=</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span>,</span>
@@ -215,7 +450,7 @@ modifying the Stan code directly.</p>
 <p>Individual-level variables can be either constant (e.g. age, sex) or
 time-varying (e.g. body condition). Below I define constant ILVs age,
 sex and weight to add to our toy dataset above.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ILV_c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span>,</span>
 <span>    age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="co"># continuous variables should be normalized</span></span>
@@ -234,7 +469,7 @@ specified age as acting independently on the intrinsic and social rate,
 sex as acting only on the social rate, and weight as a multiplicative
 effect. Two betas will be estimated for age, and a single beta will be
 estimated for sex and weight.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/import_user_STb.html">import_user_STb</a></span><span class="op">(</span></span>
 <span>    event_data <span class="op">=</span> <span class="va">event_data</span>,</span>
 <span>    networks <span class="op">=</span> <span class="va">networks</span>,</span>
@@ -246,13 +481,18 @@ estimated for sex and weight.</p>
 <div class="section level3">
 <h3 id="time-varying-ilvs">Time-varying ILVs<a class="anchor" aria-label="anchor" href="#time-varying-ilvs"></a>
 </h3>
-<p>Below we add distance from resource as a time-varying ILV. Similar to
-dynamic networks, these need to be summarized per inter-event interval.
-For example, the value of <code>dist_from_resource</code> at
-<code>time=1</code> should reflect the average distance of the
-individual to the resource from the start of the observation period to
-the first event.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>Below we add distance from resource as a time-varying ILV. Like
+dynamic networks, these are summarized per <a href="#intervals">interval</a>, with one value per individual for each
+<code>time</code>. For example, the value of
+<code>dist_from_resource</code> at <code>time = 1</code> should reflect
+the average distance of the individual to the resource during interval
+1,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0, t_1]</annotation></semantics></math>,
+from the start of the observation period to the first learning event. In
+the toy data above, each trial has 3 intervals
+(<code>get_intervals(event_data)</code>), so <code>time</code> runs from
+1 to 3.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ILV_tv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    trial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, each <span class="op">=</span> <span class="fl">9</span><span class="op">)</span>,<span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, each<span class="op">=</span><span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">LETTERS</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span>, each<span class="op">=</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -293,20 +533,25 @@ produced by how the duration that individual
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
 is knowledgeable. We just need to define a dataframe with this
 information. For static transmission weights, we define:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_weights_static</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span>,</span>
 <span>    t_weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Beta.html" class="external-link">rbeta</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>STbayes introduces the possibility of using <em>dynamic transmission
 weights</em>, which can change over time. Dynamic transmission weights
-are defined with an additional <code>time</code> column. Similar to
-dynamic networks, these integer times correspond to the inter-event
-intervals.
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">w_{it}</annotation></semantics></math>
-are the number of behaviours produced during interval / duration of
-interval:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+are defined with an additional <code>time</code> column. Like dynamic
+networks, <code>time = m</code> refers to interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+(<a href="#intervals">defined above</a>).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>i</mi><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">w_{im}</annotation></semantics></math>
+is the number of behaviours individual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+produced during interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>,
+divided by the duration of interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_weights_dynamic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    trial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, each <span class="op">=</span> <span class="fl">9</span><span class="op">)</span>,<span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, each<span class="op">=</span><span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">LETTERS</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span>, each<span class="op">=</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -314,7 +559,7 @@ interval:</p>
 <span>    t_weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Beta.html" class="external-link">rbeta</a></span><span class="op">(</span><span class="fl">18</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>These can be included in the model by:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/import_user_STb.html">import_user_STb</a></span><span class="op">(</span></span>
 <span>    event_data <span class="op">=</span> <span class="va">event_data</span>,</span>
 <span>    networks <span class="op">=</span> <span class="va">networks</span>,</span>
@@ -339,7 +584,7 @@ Specify specific parameter names using the argument
 <code>veff_params</code> in the call to
 <code><a href="../reference/generate_STb_model.html">generate_STb_model()</a></code>, and specify whether you want by
 individual, trial or both using the <code>veff_type</code> argument:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model</span> <span class="op">=</span> <span class="fu"><a href="../reference/generate_STb_model.html">generate_STb_model</a></span><span class="op">(</span><span class="va">data_list</span>, </span>
 <span>                           veff_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lambda_0"</span>, <span class="st">"s"</span><span class="op">)</span>, </span>
 <span>                           veff_type<span class="op">=</span><span class="st">"id"</span><span class="op">)</span> <span class="co">#on id</span></span>
@@ -369,7 +614,7 @@ or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
 values are constrained to be positive.</p>
 <p>You can also apply varying effects to ILVs, if you want:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">event_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    trial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
 <span>    id <span class="op">=</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span>,</span>
@@ -419,7 +664,7 @@ uncertain of exactly when, you can create a discrete TADA (dTADA) model.
 If you have no time information, but only the order of acquisition, you
 can also create an OADA model. The <code>data_type</code> argument
 allows you to choose between these options:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model_cTADA</span> <span class="op">=</span> <span class="fu"><a href="../reference/generate_STb_model.html">generate_STb_model</a></span><span class="op">(</span><span class="va">data_list</span>, data_type <span class="op">=</span> <span class="st">"continuous_time"</span><span class="op">)</span> <span class="co">#default</span></span>
 <span><span class="va">model_dTADA</span> <span class="op">=</span> <span class="fu"><a href="../reference/generate_STb_model.html">generate_STb_model</a></span><span class="op">(</span><span class="va">data_list</span>, data_type <span class="op">=</span> <span class="st">"discrete_time"</span><span class="op">)</span></span>
 <span><span class="va">model_OADA</span> <span class="op">=</span> <span class="fu"><a href="../reference/generate_STb_model.html">generate_STb_model</a></span><span class="op">(</span><span class="va">data_list</span>, data_type <span class="op">=</span> <span class="st">"order"</span><span class="op">)</span></span></code></pre></div>
@@ -449,7 +694,7 @@ single fits (or a list of fits) from STRAND or bisonr to
 model was configured, this may have unexpected results. The imports work
 as of the publication of the paper, but the safest method is to extract
 and format the posterior draws yourself.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># network has 10 individuals, create mock diffusion data</span></span>
 <span><span class="va">event_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    trial <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -473,7 +718,7 @@ and format the posterior draws yourself.</p>
 <span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_STb_model.html">generate_STb_model</a></span><span class="op">(</span><span class="va">data_list</span><span class="op">)</span></span>
 <span><span class="co">#... and so on</span></span></code></pre></div>
 <p>It’s also possible to do multi-network models:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">visual_contact</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1000</span> <span class="op">*</span> <span class="fl">10</span> <span class="op">*</span> <span class="fl">10</span>, mean <span class="op">=</span> <span class="fl">0</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span>,</span>
 <span>    dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span> <span class="co">#dims should be named for your sanity and mine.</span></span>
@@ -490,7 +735,7 @@ and format the posterior draws yourself.</p>
 different networks for different trials. Just make sure that dimensions
 3 and 4 contains all possible combinations of focal and other IDs, with
 edge weight values of zero for IDs not present in a given trial.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_trials</span> <span class="op">=</span> <span class="fl">5</span> <span class="co"># for example</span></span>
 <span><span class="va">network_4D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span></span>
 <span>        <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_trials</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">*</span> <span class="fl">10</span> <span class="op">*</span> <span class="fl">10</span><span class="op">)</span>,</span>
@@ -504,7 +749,7 @@ edge weight values of zero for IDs not present in a given trial.</p>
 <span>    <span class="op">)</span></span></code></pre></div>
 <p>If you have time-varying networks, this also works with a 5D
 array:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_trials</span> <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="co"># here we assume all indivduals learned by end of obs period. </span></span>
 <span><span class="co"># if not you'll potentially need n_ind+1 timesteps unless there are ties.</span></span>
@@ -524,7 +769,7 @@ array:</p>
 dimension size 1. And upon publication of the package, you can directly
 import from bisonr or STRAND packages. However, the safest procedure is
 to build your own arrays as above.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bisonr_fit</span> <span class="op">&lt;-</span> <span class="fu">STbayes</span><span class="fu">::</span><span class="va">bisonr_fit</span></span>
 <span></span>
 <span><span class="co"># network has 10 individuals, create mock diffusion data</span></span>
@@ -544,7 +789,7 @@ to build your own arrays as above.</p>
 <span>                             networks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">bisonr_fit</span>, <span class="va">bisonr_fit</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_STb_model.html">generate_STb_model</a></span><span class="op">(</span><span class="va">data_list</span><span class="op">)</span></span></code></pre></div>
 <p>Importing from STRAND:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">strand_fit</span> <span class="op">&lt;-</span> <span class="fu">STbayes</span><span class="fu">::</span><span class="va">strand_results_obj</span></span>
 <span></span>
 <span><span class="co"># network has 10 individuals, create mock diffusion data</span></span>
@@ -570,7 +815,7 @@ to build your own arrays as above.</p>
 You can create a log-likelihood that includes a frequency-dependent
 transmission rules by using the <code>transmission_func</code> argument
 of <code>generate_STb_model</code>:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data_list</span> <span class="op">=</span> <span class="fu"><a href="../reference/import_user_STb.html">import_user_STb</a></span><span class="op">(</span><span class="fu">STbayes</span><span class="fu">::</span><span class="va">event_data</span>, <span class="fu">STbayes</span><span class="fu">::</span><span class="va">edge_list</span><span class="op">)</span></span>
 <span><span class="va">model_standard</span> <span class="op">=</span> <span class="fu"><a href="../reference/generate_STb_model.html">generate_STb_model</a></span><span class="op">(</span><span class="va">data_list</span>, transmission_func<span class="op">=</span><span class="st">"standard"</span><span class="op">)</span> <span class="co"># default</span></span>
 <span><span class="va">model_f</span> <span class="op">=</span> <span class="fu"><a href="../reference/generate_STb_model.html">generate_STb_model</a></span><span class="op">(</span><span class="va">data_list</span>, transmission_func<span class="op">=</span><span class="st">"freqdep_f"</span><span class="op">)</span></span>
@@ -612,7 +857,7 @@ but tbh that’s gonna need a lot of data to estimate.</p>
 </h2>
 <p>You might want to customize the priors of your model. Here are the
 default priors:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">default_priors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>        log_lambda0 <span class="op">=</span> <span class="st">"normal(-4, 2)"</span>, <span class="co"># intrinsic rate</span></span>
 <span>        log_sprime <span class="op">=</span> <span class="st">"normal(-4, 2)"</span>, <span class="co"># social transmission rate</span></span>
@@ -628,9 +873,10 @@ default priors:</p>
 named list of those you wish to change in the priors argument. The
 distributions should be written with the usual Stan convention. You only
 need to supply those which you wish to change. For example, you might
-want to tighten your priors on intrinsic rate, social rate and beta
-params for ILVs.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+want to adjust the intrinsic rate or social learning rates lower to make
+the prior predictions more plausible if your diffusions last a long
+time.</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data_list</span> <span class="op">=</span> <span class="fu"><a href="../reference/import_user_STb.html">import_user_STb</a></span><span class="op">(</span><span class="fu">STbayes</span><span class="fu">::</span><span class="va">event_data</span>, <span class="fu">STbayes</span><span class="fu">::</span><span class="va">edge_list</span><span class="op">)</span></span>
 <span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_STb_model.html">generate_STb_model</a></span><span class="op">(</span><span class="va">data_list</span>, priors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>     log_lambda0 <span class="op">=</span> <span class="st">"normal(-4, 1)"</span>,</span>
@@ -653,7 +899,7 @@ in value frequently between events. Sampling intervals should be regular
 weights are recorded every time-step, rather than summarized per
 inter-event interval. If fitting a model with standard transmission,
 STbayes preprocesses the data for efficient fitting.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data_hires</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/import_user_STb.html">import_user_STb</a></span><span class="op">(</span></span>
 <span>    event_data <span class="op">=</span> <span class="fu">STbayes</span><span class="fu">::</span><span class="va">events_hires</span>,</span>
 <span>    networks <span class="op">=</span> <span class="fu">STbayes</span><span class="fu">::</span><span class="va">networks_hires</span>,</span>
@@ -667,7 +913,7 @@ transmission rule. You should use <code><a href="../reference/import_user_STb2.h
 High-res complex transmission models will take significantly longer to
 fit as they loop through each time-step, rather than inter-event
 intervals.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data_hires</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/import_user_STb2.html">import_user_STb2</a></span><span class="op">(</span></span>
 <span>    event_data <span class="op">=</span> <span class="fu">STbayes</span><span class="fu">::</span><span class="va">events_hires</span>,</span>
 <span>    networks <span class="op">=</span> <span class="fu">STbayes</span><span class="fu">::</span><span class="va">networks_hires</span>,</span>
@@ -684,7 +930,7 @@ to figure out what was meant to be done with ILVs. However, some
 features of STbayes require using <code>import_user_STb</code>. Below we
 read in an NBDA object (taken from Tutorial 4.1 from <a href="https://doi.org/10.1111/1365-2656.13307" class="external-link">Hasenjager et
 al. 2021</a>):</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nbdaData_cTADA</span> <span class="op">&lt;-</span> <span class="fu">STbayes</span><span class="fu">::</span><span class="va">tutorial4_1</span></span>
 <span><span class="va">data_list</span> <span class="op">=</span> <span class="fu"><a href="../reference/import_NBDA_STb.html">import_NBDA_STb</a></span><span class="op">(</span><span class="va">nbdaData_cTADA</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">data_list</span><span class="op">)</span></span></code></pre></div>

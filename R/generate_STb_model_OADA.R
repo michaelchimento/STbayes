@@ -595,6 +595,9 @@ int<lower=0> K;                // Number of trials
     {if (model_type=='full') {network_declaration} else ''}
     array[K] matrix[T_max, P] Z;   // Knowledge state * cue matrix
     array[K] matrix[T_max, P] Zn;   // Knowledge state
+    array[K, P] int<lower=1> entry_idx; // first interval each individual is present
+    array[K, P] int<lower=0> exit_idx;  // last interval each individual is present
+    array[K] matrix[T_max, P] Pres;     // presence (1 = present, 0 = absent)
     {ILV_declaration}
     int<lower=0> N_veff;
     {if (est_acqTime) 'array[K] int<lower=0> time_max; //Duration of obs period for each trial' else ''}
@@ -722,7 +725,7 @@ model {{
                     {network_term_j}
                     {j_social_info_statement}
                     {j_lambda_statement}
-                    j_rates[j] += j_lambda * (1-Z[trial][learn_time, j]); //only include those who haven't learned in denom
+                    j_rates[j] += j_lambda * (Pres[trial][learn_time, j] - Zn[trial][learn_time, j]); //only include those present who haven't learned in denom
                 }}
                 {target_increment_statement}
             }}
@@ -781,7 +784,7 @@ generated quantities {{
                         {network_term_j}
                         {j_social_info_statement}
                         {j_lambda_statement}
-                        j_rates[j] += j_lambda * (1-Z[trial][learn_time, j]);
+                        j_rates[j] += j_lambda * (Pres[trial][learn_time, j] - Zn[trial][learn_time, j]);
                     }}
                     {log_lik_statement}
                 }}

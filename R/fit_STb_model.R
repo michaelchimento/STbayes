@@ -70,6 +70,9 @@ fit_STb <- function(data_list, model_obj, ...) {
     message(paste("Detected N_veff =", N_veff))
     data_list$N_veff <- N_veff
 
+    # data lists from older versions or import_user_STb2() lack presence info
+    data_list <- add_default_presence(data_list)
+
     mod <- cmdstanr::cmdstan_model(temp_file)
 
     message("\u23F3 Sampling...")

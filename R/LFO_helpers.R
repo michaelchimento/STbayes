@@ -36,6 +36,7 @@ STb_lfo <- function(lfo_type = c("parallel", "sequential"), fit, STb_data, stan_
                     M, L, k_thres = 0.7,
                     ...) {
     event_data <- attr(STb_data, "df_event_data")
+    stop_if_presence(event_data, "STb_lfo()")
     event_data <- subset(event_data, select = -c(id_numeric, index, tie, seed, censored))
     network_data <- attr(STb_data, "df_networks")
     network_is_distribution <- FALSE

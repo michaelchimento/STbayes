@@ -55,6 +55,8 @@ import_user_STb2 <- function(event_data,
                              high_res = FALSE) {
     if (inherits(event_data, "data.frame")) {
         check_required_cols(event_data, required_cols = c("id", "trial", "time", "t_end"), df_name = "event_data")
+        stop_if_presence(event_data, "import_user_STb2()")
+        event_data <- standardize_nonlearner_times(event_data)
     } else {
         stop("\U0001F614 Please feed me a dataframe for the event_data argument.")
     }

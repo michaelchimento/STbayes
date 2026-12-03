@@ -3,7 +3,24 @@
 #' First step of analysis pipeline: create STbayes data object from user
 #' supplied data to be used for generating and fitting models.
 #'
-#' @param event_data dataframe with columns id, trial, time, t_end
+#' @param event_data dataframe with columns id, trial, time, t_end. Times are
+#' measured from the start of the observation period, which is time 0, and
+#' t_end is the end of the observation period. `time = 0` marks a demonstrator
+#' (already informed when observation began; not a learning event), `time > t_end`
+#' marks an individual that did not learn (right-censored; recoded to t_end + 1).
+#' The distinct learning times t_1 < t_2 < ... define the intervals (0, t_1],
+#' (t_1, t_2], ..., plus (t_M, t_end] if any individual is censored and the last
+#' learning time is before t_end (see [get_intervals()]). The optional columns
+#' t_in and t_out give the times at which each individual enters and leaves the
+#' population (e.g. births and deaths), on the same scale as time and t_end.
+#' Each individual is
+#' present during (t_in, t_out], and a learner must have t_in < time <= t_out.
+#' Individuals only contribute to the likelihood, the social information of
+#' others, and the OADA risk set while present. Individuals who leave before
+#' learning are censored at t_out. If the columns are absent (or NA for an
+#' individual), the individual is assumed present during (0, t_end]. Entries and exits split inter-event intervals,
+#' so dynamic networks, ILV_tv and t_weights must then be supplied for every
+#' interval returned by [get_intervals()].
 #' @param networks Either a dataframe, a bisonr/STRAND fit, a posterior-draw
 #' array, or a list of bisonr/STRAND fits or posterior-draw arrays. If
 #' dataframe: with columns trial, focal, other, and one or more columns of edge
@@ -22,7 +39,7 @@
 #' Categorical variables must be factors.
 #' @param ILV_tv optional dataframe with columns trial, id, time and any
 #' time-varying variables. Variable values should summarize the variable for
-#' each inter-acquisition period.
+#' each interval: rows with `time = m` summarize interval m (see [get_intervals()]).
 #' @param ILVi Optional character vector of column names from ILV metadata to be
 #' considered when estimating intrinsic rate. If not specified, all ILV are
 #' applied to both.
@@ -32,7 +49,8 @@
 #' @param ILVm Optional character vector of column names from ILV metadata to be
 #' considered in a multiplicative model.
 #' @param t_weights Optional dataframe with columns trial, id, time and t_weight.
-#' Transmission rates represent rates of production/relevant cues per inter-event period.
+#' Transmission rates represent rates of production/relevant cues per interval:
+#' rows with `time = m` give the rate during interval m (see [get_intervals()]).
 #' @param high_res Boolean indicating whether or not user is providing networks
 #' and transmission weights per period duration=1
 #'
@@ -62,20 +80,22 @@
 #'     sex = c(0, 1, 1, 0, 1, 0), # Factor ILVs must be input as numeric
 #'     weight = c(0.5, .25, .3, 0, -.2, -.4)
 #' )
+#' # A and D are demonstrators (time = 0), so they do not create intervals.
+#' # Each trial has 2 intervals: (0, t_1] and (t_1, t_2]
+#' get_intervals(event_data)
 #' ILV_tv <- data.frame(
-#'     trial = c(rep(1, each = 9), rep(2, each = 9)),
-#'     id = c(rep(LETTERS[1:3], each = 3), rep(LETTERS[4:6], each = 3)),
-#'     # these times correspond to the inter-acquisition periods
-#'     # e.g. 1 is from [t_0 to t_1), 2 is [t_1 to t_2), 3 = [t_2 to t_3 or t_end])
-#'     time = c(rep(1:3, times = 3), rep(1:3, times = 3)),
-#'     # ensure the variable is summarizing these inter-acquisition time periods
-#'     dist_from_task = rnorm(18)
+#'     trial = rep(1:2, each = 6),
+#'     id = rep(LETTERS[1:6], each = 2),
+#'     # time = 1 is interval (0, t_1], time = 2 is interval (t_1, t_2]
+#'     time = rep(1:2, times = 6),
+#'     # each value summarizes the variable over that interval
+#'     dist_from_task = rnorm(12)
 #' )
 #' t_weights <- data.frame(
-#'     trial = c(rep(1, each = 9), rep(2, each = 9)),
-#'     id = c(rep(LETTERS[1:3], each = 3), rep(LETTERS[4:6], each = 3)),
-#'     time = c(rep(1:3, times = 3), rep(1:3, times = 3)),
-#'     t_weight = exp(rnorm(18))
+#'     trial = rep(1:2, each = 6),
+#'     id = rep(LETTERS[1:6], each = 2),
+#'     time = rep(1:2, times = 6),
+#'     t_weight = exp(rnorm(12))
 #' )
 #' imported_data <- import_user_STb(
 #'     event_data = event_data,
@@ -101,6 +121,7 @@ import_user_STb <- function(event_data,
                             high_res = FALSE) {
     if (inherits(event_data, "data.frame")) {
         check_required_cols(event_data, required_cols = c("id", "trial", "time", "t_end"), df_name = "event_data")
+        event_data <- standardize_nonlearner_times(event_data)
     } else {
         stop("\U0001F614 Please feed me a dataframe for the event_data argument.")
     }
@@ -153,13 +174,17 @@ import_user_STb <- function(event_data,
 
     event_data$index <- with(event_data, ave(trial_numeric, trial_numeric, FUN = seq_along))
 
-    # create discrete time (this should be 0 if ID was a demo/seed)
-    event_data$discrete_time <- NA
-    event_data$discrete_time[event_data$time != 0] <- with(
-        event_data[event_data$time != 0, ],
-        ave(time, trial_numeric, FUN = function(x) as.numeric(as.factor(x)))
-    )
-    event_data$discrete_time[event_data$time == 0] <- 0
+    # optional presence windows (t_in, t_out); NULL if not supplied
+    presence <- get_presence_df(event_data)
+    if (!is.null(presence)) {
+        check_presence(event_data, presence, high_res = high_res)
+        message("\U0001F41D Presence windows (t_in/t_out) supplied: individuals only count while present. Entries and exits add interval cutpoints, see get_intervals().")
+    }
+
+    # build interval grid (events + entries/exits) and discrete time
+    # (discrete_time is 0 if ID was a demo/seed)
+    interval_grid <- build_intervals(event_data, presence)
+    event_data$discrete_time <- interval_grid$discrete_time
 
     # not using these now but just in case..
     event_data$tie <- with(event_data, ave(time, interaction(trial_numeric, time), FUN = function(x) length(x) > 1))
@@ -172,21 +197,24 @@ import_user_STb <- function(event_data,
             trial_numeric = unique(df$trial_numeric),
             num_uncensored = nrow(df) - sum(df$censored),
             num_censored = sum(df$censored),
-            max_periods = max(df$discrete_time)
+            max_periods = interval_grid$T[unique(df$trial_numeric)]
         )
     }))
 
     # create matrix of where rows = trial and columns = discrete_time, and values = duration
-    # summarize by trial and time
-    temp_data <- event_data
-    temp_data$time[temp_data$time > temp_data$t_end] <- temp_data$t_end[temp_data$time > temp_data$t_end]
-    D_data <- unique(temp_data[order(temp_data$trial_numeric, temp_data$time), c("trial_numeric", "time", "discrete_time")])
-    D_data <- D_data[D_data$time != 0, ]
+    D_data <- data.frame(
+        trial_numeric = interval_grid$intervals$trial_numeric,
+        time = interval_grid$intervals$interval_end,
+        discrete_time = interval_grid$intervals$interval,
+        duration = interval_grid$intervals$duration
+    )
 
-
-    # Calculate the duration as time - lag(time) for each grouping
-    D_data$duration <- with(D_data, ave(time, trial_numeric, FUN = function(x) c(x[1], diff(x))))
-    D_data$duration <- ifelse(is.na(D_data$duration), D_data$time, D_data$duration)
+    # with presence windows, time-varying inputs must be on the full interval grid
+    if (!is.null(presence) && !high_res) {
+        if (inherits(networks, "data.frame")) check_tv_grid(networks, interval_grid$T, "networks")
+        check_tv_grid(ILV_tv, interval_grid$T, "ILV_tv")
+        check_tv_grid(t_weights, interval_grid$T, "t_weights")
+    }
     # multiply the networks and transmission weights
     if (high_res) {
         message("\u26A0\uFE0F I will pre-process high-res data for standard transmission models. For complex transmission, please use import_user_STb2().")
@@ -255,6 +283,17 @@ import_user_STb <- function(event_data,
         }
         data_list$Z <- data_list$Z * data_list$W
         # data_list$Z <- data_list$W
+    }
+
+    # presence: interval indices of entry/exit and presence mask. Absent
+    # individuals provide no social information (Z, Zn set to 0).
+    pres <- presence_indices(event_data, presence, interval_grid, data_list$K, data_list$P, data_list$T_max)
+    data_list$entry_idx <- pres$entry_idx
+    data_list$exit_idx <- pres$exit_idx
+    data_list$Pres <- pres$Pres
+    if (!is.null(presence)) {
+        data_list$Z <- data_list$Z * data_list$Pres
+        data_list$Zn <- data_list$Zn * data_list$Pres
     }
 
     # create attribute for returned object

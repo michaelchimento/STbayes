@@ -30,7 +30,9 @@ Chimento, M., & Hoppitt, W. (2025). STbayes: An R package for creating, fitting 
 
 ## Advanced recipes
 
+- [Formatting time-varying data](https://michaelchimento.github.io/STbayes/articles/advanced_recipes.html#intervals)
 - [Dynamic network models](https://michaelchimento.github.io/STbayes/articles/advanced_recipes.html#dynamic-network-models)
+- [Individuals entering and leaving the population](https://michaelchimento.github.io/STbayes/articles/advanced_recipes.html#presence)
 - [Multi-network models](https://michaelchimento.github.io/STbayes/articles/advanced_recipes.html#multi-network-models)
 - [Individual-level variables](https://michaelchimento.github.io/STbayes/articles/advanced_recipes.html#individual-level-variables-ilvs)
 - [Transmission weights](https://michaelchimento.github.io/STbayes/articles/advanced_recipes.html#transmission-weights)

@@ -52,7 +52,7 @@ for (network in 1:N_networks) {{
         return(glue::glue("real {net_effect_term} = 0;
 for (network in 1:N_networks) {{
   real active = {base_term};
-  real inactive = dot_product({net_expr}, (1 - Zn[{trial_var}][{time_var}, ]));
+  real inactive = dot_product({net_expr}, (Pres[{trial_var}][{time_var}, ] - Zn[{trial_var}][{time_var}, ]));
   real frac = 0;
   if ((active + inactive)>0){{
     frac = pow(active, {f_term}) / (pow(active, {f_term}) + pow(inactive, {f_term}));
@@ -74,7 +74,7 @@ for (network in 1:N_networks) {{
         return(glue::glue("real {net_effect_term} = 0;
 for (network in 1:N_networks) {{
   real numer = {base_term};
-  real denom = numer + dot_product({net_expr}, (1 - Zn[{trial_var}][{time_var}, ]));
+  real denom = numer + dot_product({net_expr}, (Pres[{trial_var}][{time_var}, ] - Zn[{trial_var}][{time_var}, ]));
   real prop = denom > 0 ? numer / denom : 0.0;
   real dini_transformed = dini_func(prop, {k_term});
   {net_effect_term} += {s_term} * dini_transformed;
